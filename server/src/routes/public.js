@@ -1,0 +1,220 @@
+import express from 'express';
+import rateLimit from 'express-rate-limit';
+import { Product } from '../models/Product.js';
+import { Service } from '../models/Service.js';
+import { Project } from '../models/Project.js';
+import { NewsPost } from '../models/NewsPost.js';
+import { GalleryItem } from '../models/GalleryItem.js';
+import { Vacancy } from '../models/Vacancy.js';
+import { Application } from '../models/Application.js';
+import { QuoteRequest } from '../models/QuoteRequest.js';
+import { ContactMessage } from '../models/ContactMessage.js';
+import { SiteSettings } from '../models/SiteSettings.js';
+import { uploadCv } from '../middleware/upload.js';
+import { checkSpam } from '../utils/spamGuard.js';
+
+const router = express.Router();
+
+const formLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 25,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many submissions. Please wait a few minutes and try again.' },
+});
+
+router.get('/bootstrap', async (_req, res, next) => {
+  try {
+    const [settings, featuredProducts, services, projects, openVacanciesCount] = await Promise.all([
+      SiteSettings.findOne({ singletonKey: 'primary' }).lean(),
+      Product.find({ active: true, featured: true }).sort({ createdAt: 1 }).limit(6).lean(),
+      Service.find({ active: true }).sort({ order: 1 }).lean(),
+      Project.find({ active: true, featured: true }).limit(3).lean(),
+      Vacancy.countDocuments({ status: 'open' }),
+    ]);
+
+    res.json({
+      settings,
+      featuredProducts,
+      services,
+      projects,
+      openVacanciesCount,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/products', async (req, res, next) => {
+  try {
+    const { category, month, q } = req.query;
+    const filter = { active: true };
+    if (category && category !== 'all') filter.category = category;
+    if (month) filter.seasonMonths = Number(month);
+    if (q) filter.name = { $regex: String(q), $options: 'i' };
+
+    const products = await Product.find(filter).sort({ featured: -1, name: 1 }).lean();
+    res.json({ products });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/products/:slug', async (req, res, next) => {
+  try {
+    const product = await Product.findOne({ slug: req.params.slug, active: true }).lean();
+    if (!product) return res.status(404).json({ error: 'Product not found' });
+    res.json({ product });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/services', async (_req, res, next) => {
+  try {
+    const services = await Service.find({ active: true }).sort({ order: 1 }).lean();
+    res.json({ services });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/projects', async (_req, res, next) => {
+  try {
+    const projects = await Project.find({ active: true }).sort({ featured: -1, createdAt: -1 }).lean();
+    res.json({ projects });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/news', async (_req, res, next) => {
+  try {
+    const posts = await NewsPost.find({ published: true }).sort({ publishedAt: -1 }).lean();
+    res.json({ posts });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/gallery', async (req, res, next) => {
+  try {
+    const { category } = req.query;
+    const filter = { active: true };
+    if (category && category !== 'all') filter.category = category;
+    const items = await GalleryItem.find(filter).sort({ createdAt: -1 }).lean();
+    res.json({ items });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/vacancies', async (_req, res, next) => {
+  try {
+    const vacancies = await Vacancy.find({ status: 'open' }).sort({ createdAt: -1 }).lean();
+    res.json({ vacancies });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/quotes', formLimiter, async (req, res, next) => {
+  try {
+    const spam = checkSpam(req.body);
+    if (spam.isSpam) {
+      return res.status(202).json({ ok: true, message: 'Quote request received' });
+    }
+
+    const { buyerName, company, email, phone, productId, productName, quantity, unit, destination, incoterm, targetDate, notes } =
+      req.body || {};
+
+    if (!buyerName || !company || !email || !productName || !quantity || !destination) {
+      return res.status(400).json({ error: 'Please complete all required RFQ fields.' });
+    }
+
+    const quote = await QuoteRequest.create({
+      buyerName,
+      company,
+      email,
+      phone,
+      productId: productId || undefined,
+      productName,
+      quantity: Number(quantity),
+      unit: unit || 'MT',
+      destination,
+      incoterm: incoterm || 'FOB',
+      targetDate: targetDate ? new Date(targetDate) : undefined,
+      notes,
+    });
+
+    res.status(201).json({
+      ok: true,
+      referenceCode: quote.referenceCode,
+      message: 'Your quote request has been logged. Our export desk will respond within 24 business hours.',
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/contact', formLimiter, async (req, res, next) => {
+  try {
+    const spam = checkSpam(req.body);
+    if (spam.isSpam) {
+      return res.status(202).json({ ok: true, message: 'Message received' });
+    }
+
+    const { name, email, phone, company, subject, message } = req.body || {};
+    if (!name || !email || !subject || !message) {
+      return res.status(400).json({ error: 'Name, email, subject, and message are required.' });
+    }
+
+    await ContactMessage.create({ name, email, phone, company, subject, message });
+    res.status(201).json({ ok: true, message: 'Thank you for reaching out. We will reply shortly.' });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/careers/:vacancyId/apply', formLimiter, uploadCv.single('cv'), async (req, res, next) => {
+  try {
+    const spam = checkSpam(req.body);
+    if (spam.isSpam) {
+      return res.status(202).json({ ok: true, message: 'Application received' });
+    }
+
+    const vacancy = await Vacancy.findById(req.params.vacancyId);
+    if (!vacancy || vacancy.status !== 'open') {
+      return res.status(404).json({ error: 'Vacancy is closed or does not exist.' });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({ error: 'Please attach your CV (PDF, DOC, or DOCX, max 5 MB).' });
+    }
+
+    const { fullName, email, phone, coverNote } = req.body || {};
+    if (!fullName || !email || !phone) {
+      return res.status(400).json({ error: 'Full name, email, and phone are required.' });
+    }
+
+    const application = await Application.create({
+      vacancyId: vacancy._id,
+      fullName,
+      email,
+      phone,
+      coverNote,
+      cvUrl: `/uploads/${req.file.filename}`,
+      cvOriginalName: req.file.originalname,
+    });
+
+    res.status(201).json({
+      ok: true,
+      applicationId: application._id,
+      message: 'Application submitted successfully.',
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+export default router;

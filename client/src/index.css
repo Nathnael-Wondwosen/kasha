@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  .pill-badge {
+    @apply inline-flex items-center gap-2 rounded-full bg-royal-50 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-royal-700 border border-royal-100;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-royal-600 px-6 py-3 text-sm font-semibold text-white shadow-pill transition-all duration-200 hover:bg-royal-700 hover:-translate-y-0.5 active:translate-y-0;
+  }
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-navy-900 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-navy-800 hover:-translate-y-0.5;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-navy-900 transition-all duration-200 hover:border-royal-300 hover:bg-royal-50/50 hover:text-royal-700;
+  }
+}
