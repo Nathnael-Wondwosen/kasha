@@ -9,6 +9,13 @@
 }
 
 @layer components {
+  /* One site-wide content width with fluid side gutters:
+     16px on phones, 5% of the viewport in between, capped at 120px on large screens. */
+  .page-container {
+    @apply mx-auto w-full max-w-[1920px];
+    padding-left: clamp(1rem, 5vw, 7.5rem);
+    padding-right: clamp(1rem, 5vw, 7.5rem);
+  }
   .pill-badge {
     @apply inline-flex items-center gap-2 rounded-full bg-royal-50 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-royal-700 border border-royal-100;
   }

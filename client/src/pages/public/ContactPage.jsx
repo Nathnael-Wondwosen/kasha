@@ -1,7 +1,30 @@
 import { useState } from 'react';
-import { CheckCircle2, Mail, MapPin, MessageCircle, Phone, Send } from 'lucide-react';
+import { Briefcase, CheckCircle2, Clock, FileText, Mail, MapPin, MessageCircle, Phone, Send, ShoppingCart, Sprout } from 'lucide-react';
 import { useSite } from '../../context/SiteContext.jsx';
 import { apiRequest } from '../../services/api.js';
+import { CONTAINER, FaqList, PageHero, SectionHeading } from '../../components/PageBlocks.jsx';
+
+const DEPARTMENTS = [
+  { icon: ShoppingCart, title: 'Export Sales', desc: 'Quotes, samples and supply programmes' },
+  { icon: FileText, title: 'Logistics & Documents', desc: 'Bookings, shipping and paperwork' },
+  { icon: Sprout, title: 'Grower Partnerships', desc: 'Outgrower and cooperative enquiries' },
+  { icon: Briefcase, title: 'Careers & HR', desc: 'Jobs, internships and applications' },
+];
+
+const INQUIRY_TIPS = [
+  'Product name and variety',
+  'Grade, size and packaging preference',
+  'Volume per shipment and frequency',
+  'Destination port or airport',
+  'Preferred Incoterm (FOB, CFR, CIF…)',
+  'Target delivery dates or season',
+];
+
+const CONTACT_FAQS = [
+  { q: 'How quickly will I get a reply?', a: 'Our export desk aims to reply within one business day. Urgent shipping questions are best sent via WhatsApp.' },
+  { q: 'Can I visit your packhouse or partner farms?', a: 'Yes. Buyer visits are welcome with advance notice. We can help with itinerary planning and local transport.' },
+  { q: 'Is there a faster way to get a price?', a: 'Use the Request a Quote button at the top of any page. It collects all the details our team needs in one step.' },
+];
 
 export default function ContactPage() {
   const { settings } = useSite();
@@ -36,15 +59,36 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="bg-slate-50/70 py-14">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <span className="pill-badge">CONTACT EXPORT DESK</span>
-        <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-navy-900">Get in Touch</h1>
-        <p className="mt-2 max-w-2xl text-base text-slate-600">
-          Reach our export team by form, WhatsApp, Telegram, or phone.
-        </p>
+    <div className="bg-white">
+      <PageHero
+        badge="Contact Export Desk"
+        title="Get in"
+        accent="touch"
+        crumb="Contact"
+        subtitle="Reach our export team by form, WhatsApp, Telegram or phone. We usually reply within one business day."
+        image="/images/cargo-logistics.jpg"
+      />
 
-        <div className="mt-10 grid gap-8 lg:grid-cols-12">
+      {/* Department quick links */}
+      <section className="border-b border-slate-100 bg-slate-50/70 py-10">
+        <div className={`${CONTAINER} grid gap-5 sm:grid-cols-2 lg:grid-cols-4`}>
+          {DEPARTMENTS.map(({ icon: Icon, title, desc }) => (
+            <div key={title} className="flex gap-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-card">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-royal-50 text-royal-600">
+                <Icon className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="font-bold text-navy-900">{title}</div>
+                <div className="mt-0.5 text-xs text-slate-500">{desc}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="py-16">
+      <div className={CONTAINER}>
+        <div className="grid gap-8 lg:grid-cols-12">
           {/* Contact Info + Map Placeholder */}
           <div className="space-y-6 lg:col-span-5">
             <div className="rounded-3xl border border-slate-200/80 bg-white p-7 shadow-card space-y-4">
@@ -90,6 +134,18 @@ export default function ContactPage() {
                   Telegram
                 </a>
               </div>
+            </div>
+
+            <div className="rounded-3xl bg-navy-900 p-7 text-white">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-cyan-400">
+                <Clock className="h-4 w-4" /> Office Hours (EAT, UTC+3)
+              </div>
+              <dl className="mt-4 space-y-2 text-sm">
+                <div className="flex justify-between"><dt className="text-slate-300">Monday – Friday</dt><dd className="font-semibold">8:30 – 17:30</dd></div>
+                <div className="flex justify-between"><dt className="text-slate-300">Saturday</dt><dd className="font-semibold">9:00 – 13:00</dd></div>
+                <div className="flex justify-between"><dt className="text-slate-300">Sunday</dt><dd className="font-semibold">Closed</dd></div>
+              </dl>
+              <p className="mt-4 text-xs text-slate-400">During peak harvest, WhatsApp is monitored outside office hours. [Placeholder]</p>
             </div>
 
             <div className="flex h-56 items-center justify-center rounded-3xl border border-dashed border-royal-200 bg-royal-50/50 p-6 text-center text-sm text-royal-600">
@@ -190,6 +246,40 @@ export default function ContactPage() {
           </div>
         </div>
       </div>
+      </section>
+
+      {/* What to include */}
+      <section className="bg-slate-50/70 py-20">
+        <div className={`${CONTAINER} grid gap-12 lg:grid-cols-12`}>
+          <div className="lg:col-span-5">
+            <SectionHeading
+              eyebrow="Faster Quotes"
+              title="What to include in your inquiry"
+              intro="The more detail you share, the faster and more accurate our quotation will be."
+            />
+          </div>
+          <ul className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+            {INQUIRY_TIPS.map((tip) => (
+              <li key={tip} className="flex items-start gap-3 rounded-2xl bg-white p-5 text-sm font-medium text-slate-700 shadow-card">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-royal-600" />
+                {tip}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section className="py-20">
+        <div className={`${CONTAINER} grid gap-12 lg:grid-cols-12`}>
+          <div className="lg:col-span-4">
+            <SectionHeading eyebrow="FAQ" title="Before you contact us" />
+          </div>
+          <div className="lg:col-span-8">
+            <FaqList items={CONTACT_FAQS} />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

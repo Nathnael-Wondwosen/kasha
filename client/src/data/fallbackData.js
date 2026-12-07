@@ -1,12 +1,12 @@
 export const FALLBACK_BOOTSTRAP = {
   settings: {
-    companyName: 'Kasha Agro-Export [Placeholder]',
+    companyName: 'Kasha Trading [Placeholder]',
     tagline: 'Ethiopian Fresh Produce & Agricultural Exports',
     contacts: {
       email: 'exports@kasha-placeholder.com',
       phone: '+251 11 000 0000 [Placeholder]',
       whatsapp: '+251900000000',
-      telegram: '@kasha_agro_placeholder',
+      telegram: '@kasha_trading_placeholder',
       address: 'Bole Sub-City, Addis Ababa, Ethiopia [Placeholder]',
     },
     hero: {
@@ -227,3 +227,57 @@ export const FALLBACK_BOOTSTRAP = {
   ],
   openVacanciesCount: 2,
 };
+
+export const FALLBACK_POSTS = [
+  {
+    _id: 'n1',
+    title: '2026 Hass Avocado Harvest Window Opens [Sample]',
+    category: 'Harvest Announcement',
+    date: '2026-03-02',
+    excerpt: 'Early maturity testing confirms 23%+ dry matter across our partner highland orchards.',
+    imageUrl: '/images/product-avocado.jpg',
+  },
+  {
+    _id: 'n2',
+    title: 'Packhouse Cold-Room Calibration Completed [Sample]',
+    category: 'Operations',
+    date: '2026-01-18',
+    excerpt: 'Annual thermal mapping completed ahead of peak European & Gulf green bean demand.',
+    imageUrl: '/images/packhouse-coldchain.jpg',
+  },
+  {
+    _id: 'n3',
+    title: 'Outgrower GAP Training Season Begins [Sample]',
+    category: 'Community',
+    date: '2025-12-10',
+    excerpt: 'Field days on safe spraying, harvest hygiene and record keeping for partner cooperatives.',
+    imageUrl: '/images/outgrower-farmers.jpg',
+  },
+  {
+    _id: 'n4',
+    title: 'Mango Season Outlook for GCC Buyers [Sample]',
+    category: 'Market Update',
+    date: '2025-11-22',
+    excerpt: 'Flowering is on track in Arba Minch; programme bookings open for March–July shipments.',
+    imageUrl: '/images/product-mango.jpg',
+  },
+  {
+    _id: 'n5',
+    title: 'Additional Weekly Air-Cargo Slot Secured [Sample]',
+    category: 'Logistics',
+    date: '2025-10-05',
+    excerpt: 'Extra chilled capacity on the Addis Ababa – Dubai route for green beans and herbs.',
+    imageUrl: '/images/cargo-logistics.jpg',
+  },
+];
+
+export const FALLBACK_GALLERY = [
+  { _id: 'g1', title: 'Highland Orchard Cultivation [Sample]', category: 'farm', imageUrl: '/images/hero-farm.jpg' },
+  { _id: 'g2', title: 'Export Grading & Carton Packing [Sample]', category: 'packhouse', imageUrl: '/images/packhouse-coldchain.jpg' },
+  { _id: 'g3', title: 'Reefer & Air Pallet Loading [Sample]', category: 'shipment', imageUrl: '/images/cargo-logistics.jpg' },
+  { _id: 'g4', title: 'Outgrower Field Agronomy [Sample]', category: 'farm', imageUrl: '/images/outgrower-farmers.jpg' },
+  { _id: 'g5', title: 'Export Hass Avocado Inspection [Sample]', category: 'quality', imageUrl: '/images/product-avocado.jpg' },
+  { _id: 'g6', title: 'Fine Green Beans Punnet Line [Sample]', category: 'packhouse', imageUrl: '/images/product-green-beans.jpg' },
+  { _id: 'g7', title: 'Sun-Ripened Mango Harvest [Sample]', category: 'farm', imageUrl: '/images/product-mango.jpg' },
+  { _id: 'g8', title: 'Green Coffee & Herb Lots [Sample]', category: 'quality', imageUrl: '/images/product-coffee-herbs.jpg' },
+];

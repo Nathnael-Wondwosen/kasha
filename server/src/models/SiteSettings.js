@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 const siteSettingsSchema = new mongoose.Schema(
   {
     singletonKey: { type: String, default: 'primary', unique: true },
-    companyName: { type: String, default: 'Kasha Agro-Export [Placeholder]' },
+    companyName: { type: String, default: 'Kasha Trading [Placeholder]' },
     tagline: { type: String, default: 'Ethiopian Fresh Produce & Agricultural Exports' },
     logoUrl: { type: String, default: '' },
     companyProfileUrl: { type: String, default: '' },
@@ -22,12 +22,12 @@ const siteSettingsSchema = new mongoose.Schema(
       x: { type: String, default: '' },
     },
     seo: {
-      metaTitle: { type: String, default: 'Kasha Agro-Export | Fresh Ethiopian Produce & Agricultural Exports' },
+      metaTitle: { type: String, default: 'Kasha Trading | Fresh Ethiopian Produce & Agricultural Exports' },
       metaDescription: {
         type: String,
         default: 'Export-grade Ethiopian fruits, vegetables, pulses, and specialty agricultural commodities with end-to-end cold chain.',
       },
-      keywords: { type: String, default: 'Ethiopia agro export, fresh produce export, avocado, green beans, coffee' },
+      keywords: { type: String, default: 'Kasha Trading, Ethiopia export, fresh produce export, avocado, green beans, coffee' },
     },
     hero: {
       badge: { type: String, default: 'ETHIOPIAN FARM-TO-PORT EXPORT PARTNER' },

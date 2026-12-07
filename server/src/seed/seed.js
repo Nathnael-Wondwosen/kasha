@@ -43,13 +43,13 @@ async function seed() {
     { singletonKey: 'primary' },
     {
       $setOnInsert: {
-        companyName: 'Kasha Agro-Export [Placeholder]',
+        companyName: 'Kasha Trading [Placeholder]',
         tagline: 'Ethiopian Fresh Produce & Agricultural Exports',
         contacts: {
           email: 'exports@kasha-placeholder.com',
           phone: '+251 11 000 0000 [Placeholder]',
           whatsapp: '+251900000000',
-          telegram: '@kasha_agro_placeholder',
+          telegram: '@kasha_trading_placeholder',
           address: 'Bole Sub-City, Addis Ababa, Ethiopia [Placeholder]',
         },
         hero: {

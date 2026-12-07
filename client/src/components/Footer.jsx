@@ -8,7 +8,7 @@ export default function Footer() {
 
   return (
     <footer className="bg-navy-900 text-slate-300">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <div className="page-container py-16">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div className="space-y-4">
@@ -17,7 +17,7 @@ export default function Footer() {
                 <Sprout className="h-5 w-5" />
               </div>
               <span className="text-lg font-bold text-white">
-                {settings?.companyName || 'Kasha Agro-Export'}
+                {settings?.companyName || 'Kasha Trading'}
               </span>
             </div>
             <p className="text-sm leading-relaxed text-slate-400">
@@ -72,14 +72,14 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2.5">
                 <Send className="h-4 w-4 shrink-0 text-royal-400" />
-                <span>WhatsApp / Telegram: {contacts.telegram || '@kasha_agro_placeholder'}</span>
+                <span>WhatsApp / Telegram: {contacts.telegram || '@kasha_trading_placeholder'}</span>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-navy-800 pt-8 text-xs text-slate-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} {settings?.companyName || 'Kasha Agro-Export'}. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} {settings?.companyName || 'Kasha Trading'}. All rights reserved.</p>
           <p>Placeholder figures & certificates shown pending company verification.</p>
         </div>
       </div>

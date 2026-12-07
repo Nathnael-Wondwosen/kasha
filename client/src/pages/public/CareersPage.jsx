@@ -1,5 +1,28 @@
 import { useEffect, useState } from 'react';
-import { Briefcase, MapPin, Upload, X, CheckCircle2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Briefcase, CheckCircle2, GraduationCap, HeartHandshake, MapPin, TrendingUp, Upload, Users, X } from 'lucide-react';
+import { CONTAINER, PageHero, SectionHeading } from '../../components/PageBlocks.jsx';
+
+const BENEFITS = [
+  { icon: TrendingUp, title: 'Grow With the Company', desc: 'A fast-growing export business with room to take on responsibility early.' },
+  { icon: GraduationCap, title: 'Training & Development', desc: 'On-the-job training in food safety, export compliance and international trade.' },
+  { icon: HeartHandshake, title: 'Meaningful Work', desc: 'Your work directly supports smallholder incomes and Ethiopian export earnings.' },
+  { icon: Users, title: 'Collaborative Teams', desc: 'Field, packhouse and office teams working closely towards shared shipment goals.' },
+];
+
+const TEAMS = [
+  { name: 'Agronomy & Field', desc: 'Supporting outgrowers with planting plans, GAP training and harvest scheduling.' },
+  { name: 'Packhouse & Quality', desc: 'Grading, packing, cold-chain control and food-safety compliance.' },
+  { name: 'Export Operations', desc: 'Freight booking, documentation, customs and buyer coordination.' },
+  { name: 'Sales & Finance', desc: 'Buyer relationships, contracts, trade finance and reporting.' },
+];
+
+const HIRING_STEPS = [
+  { title: 'Apply Online', desc: 'Submit your CV and a short cover note for the role.' },
+  { title: 'Screening', desc: 'HR reviews applications, usually within two weeks.' },
+  { title: 'Interviews', desc: 'Meet the hiring manager; some roles include a practical task.' },
+  { title: 'Offer & Onboarding', desc: 'Receive your offer and a structured first-month plan.' },
+];
 import { apiRequest } from '../../services/api.js';
 
 const FALLBACK_VACANCIES = [
@@ -71,16 +94,60 @@ export default function CareersPage() {
   };
 
   return (
-    <div className="bg-slate-50/70 py-14">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <span className="pill-badge">CAREERS</span>
-        <h1 className="mt-3 text-4xl font-extrabold tracking-tight text-navy-900">
-          Join Our Agricultural Export Team
-        </h1>
-        <p className="mt-2 text-base text-slate-600">
-          Explore open positions across agronomy, packhouse quality, and international trade logistics.
-        </p>
+    <div className="bg-white">
+      <PageHero
+        badge="Careers"
+        title="Join our agricultural"
+        accent="export team"
+        crumb="Careers"
+        subtitle="Explore open positions across agronomy, packhouse quality and international trade logistics."
+        image="/images/outgrower-farmers.jpg"
+      >
+        <a href="#openings" className="btn-primary">
+          View Open Positions ({vacancies.length})
+        </a>
+      </PageHero>
 
+      {/* Why work here */}
+      <section className="py-20">
+        <div className={CONTAINER}>
+          <SectionHeading
+            eyebrow="Life at Kasha Trading"
+            title="Why build your career with us"
+            intro="We are a growing team connecting Ethiopian farms to international buyers. The work is hands-on, varied and has a real impact on farming communities."
+          />
+          <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
+            {BENEFITS.map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="rounded-3xl border border-slate-200/80 bg-white p-7 shadow-card">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-royal-50 text-royal-600">
+                  <Icon className="h-6 w-6" />
+                </div>
+                <h3 className="mt-5 text-lg font-bold text-navy-900">{title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Teams */}
+      <section className="bg-navy-900 py-20 text-white">
+        <div className={CONTAINER}>
+          <SectionHeading dark eyebrow="Our Teams" title="Where you could work" />
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {TEAMS.map((t) => (
+              <div key={t.name} className="rounded-2xl border border-navy-700 bg-navy-800/70 p-6">
+                <div className="font-bold">{t.name}</div>
+                <p className="mt-2 text-sm text-slate-300">{t.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="openings" className="scroll-mt-24 bg-slate-50/70 py-20">
+      <div className={CONTAINER}>
+        <SectionHeading eyebrow="Open Positions" title="Current vacancies" />
         <div className="mt-10 space-y-5">
           {vacancies.map((vac) => (
             <div
@@ -113,8 +180,41 @@ export default function CareersPage() {
               </button>
             </div>
           ))}
+          {vacancies.length === 0 && (
+            <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+              There are no open positions right now. Check back soon.
+            </div>
+          )}
         </div>
       </div>
+      </section>
+
+      {/* Hiring process */}
+      <section className="py-20">
+        <div className={CONTAINER}>
+          <SectionHeading eyebrow="Hiring Process" title="What happens after you apply" />
+          <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {HIRING_STEPS.map((step, i) => (
+              <li key={step.title} className="rounded-3xl border border-slate-200/80 bg-white p-7 shadow-card">
+                <span className="text-xs font-extrabold tracking-widest text-royal-600">STEP 0{i + 1}</span>
+                <h3 className="mt-3 text-lg font-bold text-navy-900">{step.title}</h3>
+                <p className="mt-2 text-sm text-slate-600">{step.desc}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-10 flex flex-col items-start justify-between gap-4 rounded-3xl bg-royal-50 p-8 sm:flex-row sm:items-center">
+            <div>
+              <h3 className="text-lg font-bold text-navy-900">Don&apos;t see the right role?</h3>
+              <p className="mt-1 text-sm text-slate-600">
+                Send a general application through our contact page and we&apos;ll keep your CV on file for future openings.
+              </p>
+            </div>
+            <Link to="/contact" className="btn-primary shrink-0">
+              Contact HR
+            </Link>
+          </div>
+        </div>
+      </section>
 
       {/* Application Modal */}
       {selectedVacancy && (

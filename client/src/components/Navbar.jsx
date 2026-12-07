@@ -16,17 +16,19 @@ export default function Navbar() {
     { to: '/products', label: t.nav.products },
     { to: '/quality', label: t.nav.quality },
     { to: '/about', label: t.nav.about },
+    { to: '/news', label: t.nav.news },
+    { to: '/gallery', label: t.nav.gallery },
     { to: '/careers', label: t.nav.careers },
   ];
 
-  const brandName = (settings?.companyName || 'Kasha Agro').replace(/\s*\[Placeholder\]/i, '');
+  const brandName = (settings?.companyName || 'Kasha Trading').replace(/\s*\[Placeholder\]/i, '');
   const parts = brandName.split(' ');
   const firstWord = parts[0] || 'Kasha';
-  const restWords = parts.slice(1).join(' ') || 'Agro';
+  const restWords = parts.slice(1).join(' ') || 'Trading';
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+      <div className="page-container flex items-center justify-between py-4">
         {/* Brand / Logo (StratosGroup style) */}
         <Link to="/" className="group flex items-center gap-2.5">
           {settings?.logoUrl ? (
@@ -38,7 +40,7 @@ export default function Navbar() {
           )}
           <div className="leading-none">
             <span className="text-lg font-extrabold tracking-tight text-navy-900">
-              {firstWord}
+              {firstWord}{' '}
               <span className="text-royal-600">{restWords}</span>
             </span>
             <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-widest text-slate-400">
@@ -48,7 +50,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav className="hidden items-center gap-7 lg:flex">
+        <nav className="hidden items-center gap-4 xl:flex 2xl:gap-7">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -66,7 +68,7 @@ export default function Navbar() {
         </nav>
 
         {/* Actions */}
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="hidden items-center gap-3 xl:flex">
           <button
             type="button"
             onClick={() => switchLang(lang === 'en' ? 'am' : 'en')}
@@ -86,7 +88,7 @@ export default function Navbar() {
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
-          className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
+          className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 xl:hidden"
           aria-label="Toggle Menu"
         >
           {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -95,7 +97,7 @@ export default function Navbar() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-slate-100 bg-white px-4 py-4 lg:hidden">
+        <div className="border-t border-slate-100 bg-white px-4 py-4 xl:hidden">
           <div className="flex flex-col gap-1.5">
             {navItems.map((item) => (
               <NavLink

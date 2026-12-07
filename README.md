@@ -1,4 +1,4 @@
-# Kasha Agro-Export & Trading (MERN Stack)
+# Kasha Trading (MERN Stack)
 
 A structured, production-ready MERN (MongoDB, Express, React, Node.js) platform for an Ethiopian agricultural export & trading company — featuring a high-trust public B2B portal, interactive Request for Quote (RFQ) flow, 12-month Seasonal Availability Calendar, English/Amharic (`en`/`am`) i18n foundation, and a role-based Admin Dashboard.
 
