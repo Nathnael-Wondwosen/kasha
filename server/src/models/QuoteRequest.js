@@ -1,11 +1,12 @@
 import mongoose from 'mongoose';
+import { nextSequence } from './Counter.js';
 
 export const QUOTE_STATUSES = ['new', 'contacted', 'quoted', 'won', 'lost'];
 export const INCOTERMS = ['FOB', 'CIF', 'CFR', 'EXW', 'DAP'];
 
 const quoteRequestSchema = new mongoose.Schema(
   {
-    referenceCode: { type: String, unique: true },
+    referenceCode: { type: String, unique: true, required: true },
     buyerName: { type: String, required: true, trim: true },
     company: { type: String, required: true, trim: true },
     email: { type: String, required: true, lowercase: true, trim: true },
@@ -25,12 +26,19 @@ const quoteRequestSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-quoteRequestSchema.pre('save', function assignRef(next) {
-  if (!this.referenceCode) {
-    const rand = Math.floor(1000 + Math.random() * 9000);
-    this.referenceCode = `RFQ-${new Date().getFullYear()}-${rand}`;
-  }
-  next();
+// Codes look like RFQ-2026-00042: a per-year sequence from an atomic counter,
+// so two requests can never be given the same code. The 5-digit padding also
+// keeps them distinct from older codes, which used 4 random digits.
+export function formatReferenceCode(year, seq) {
+  return `RFQ-${year}-${String(seq).padStart(5, '0')}`;
+}
+
+// pre('validate') so the code exists before the `required` check runs.
+quoteRequestSchema.pre('validate', async function assignReferenceCode() {
+  if (this.referenceCode) return;
+  const year = new Date().getUTCFullYear();
+  const seq = await nextSequence(`rfq-${year}`);
+  this.referenceCode = formatReferenceCode(year, seq);
 });
 
 export const QuoteRequest = mongoose.model('QuoteRequest', quoteRequestSchema);

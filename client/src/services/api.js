@@ -29,3 +29,26 @@ export async function apiRequest(path, { method = 'GET', body, isFormData = fals
   }
   return data;
 }
+
+/**
+ * Downloads a file from an authenticated endpoint. A plain <a href> cannot
+ * send the Bearer token, so fetch the file and hand the browser a blob URL.
+ */
+export async function downloadAuthenticatedFile(path, filename) {
+  const token = getStoredToken();
+  const res = await fetch(path, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || `Download failed (${res.status})`);
+  }
+
+  const blobUrl = URL.createObjectURL(await res.blob());
+  const link = document.createElement('a');
+  link.href = blobUrl;
+  link.download = filename || 'download';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  // Revoke later: some browsers start reading the blob after click() returns.
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 30_000);
+}

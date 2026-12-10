@@ -7,8 +7,12 @@ const applicationSchema = new mongoose.Schema(
     email: { type: String, required: true, lowercase: true, trim: true },
     phone: { type: String, required: true, trim: true },
     coverNote: { type: String, default: '' },
-    cvUrl: { type: String, required: true },
+    // GridFS id in the private `cvs` bucket; served only via the HR-only
+    // GET /api/admin/applications/:id/cv route, never by a public URL.
+    cvFileId: { type: mongoose.Schema.Types.ObjectId, required: true },
     cvOriginalName: { type: String, required: true },
+    cvMimeType: { type: String, required: true },
+    cvSize: { type: Number, required: true },
     status: {
       type: String,
       enum: ['new', 'reviewed', 'shortlisted', 'rejected'],

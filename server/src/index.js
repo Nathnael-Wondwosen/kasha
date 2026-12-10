@@ -1,34 +1,9 @@
-import path from 'path';
-import express from 'express';
-import cors from 'cors';
-import helmet from 'helmet';
-import morgan from 'morgan';
+import app from './app.js';
 import { env } from './config/env.js';
 import { connectDatabase } from './config/db.js';
-import authRoutes from './routes/auth.js';
-import publicRoutes from './routes/public.js';
-import adminRoutes from './routes/admin.js';
-import { errorHandler } from './middleware/errorHandler.js';
 
-const app = express();
-
-app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
-app.use(cors({ origin: env.clientOrigin, credentials: true }));
-app.use(express.json({ limit: '2mb' }));
-app.use(morgan('dev'));
-
-app.use('/uploads', express.static(path.resolve('uploads')));
-
-app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'kasha-agro-export-api', timestamp: new Date().toISOString() });
-});
-
-app.use('/api/auth', authRoutes);
-app.use('/api/public', publicRoutes);
-app.use('/api/admin', adminRoutes);
-
-app.use(errorHandler);
-
+// Long-running server for local development and non-serverless hosts.
+// On Vercel, api/index.mjs exports the same app as a serverless function.
 connectDatabase()
   .then(() => {
     app.listen(env.port, () => {

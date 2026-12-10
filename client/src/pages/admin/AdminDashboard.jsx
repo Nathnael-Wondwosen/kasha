@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useSite } from '../../context/SiteContext.jsx';
-import { apiRequest } from '../../services/api.js';
+import { apiRequest, downloadAuthenticatedFile } from '../../services/api.js';
 
 const TABS = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, roles: ['super_admin', 'content_editor', 'sales', 'hr'] },
@@ -147,6 +147,14 @@ export default function AdminDashboard() {
     const res = await apiRequest(`/api/admin/applications/${id}`, { method: 'PATCH', body: { status }, auth: true });
     setApplications((prev) => prev.map((a) => (a._id === id ? res.application : a)));
     notify('Application updated');
+  };
+
+  const downloadCv = async (application) => {
+    try {
+      await downloadAuthenticatedFile(`/api/admin/applications/${application._id}/cv`, application.cvOriginalName);
+    } catch (err) {
+      notify(err.message);
+    }
   };
 
   const createUser = async (e) => {
@@ -392,9 +400,13 @@ export default function AdminDashboard() {
                     <div className="text-xs text-slate-500">
                       {a.email} • {a.phone} • Role: {a.vacancyId?.title || 'Vacancy'}
                     </div>
-                    <a href={a.cvUrl} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs font-bold text-royal-600 underline">
+                    <button
+                      type="button"
+                      onClick={() => downloadCv(a)}
+                      className="mt-1 inline-block text-xs font-bold text-royal-600 underline"
+                    >
                       Download CV ({a.cvOriginalName})
-                    </a>
+                    </button>
                   </div>
                   <select
                     value={a.status}
