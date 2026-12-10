@@ -93,7 +93,7 @@ router.patch('/quotes/:id', requireRole('sales'), async (req, res, next) => {
     if (internalNotes !== undefined) update.internalNotes = internalNotes;
     if (assignedTo !== undefined) update.assignedTo = assignedTo || null;
 
-    const quote = await QuoteRequest.findByIdAndUpdate(req.params.id, update, { new: true })
+    const quote = await QuoteRequest.findByIdAndUpdate(req.params.id, update, { returnDocument: 'after' })
       .populate('assignedTo', 'name email')
       .lean();
     if (!quote) return res.status(404).json({ error: 'Quote request not found' });
@@ -142,7 +142,7 @@ function registerContentCrud(pathName, Model, entityType, sort = { createdAt: -1
   router.patch(`/${pathName}/:id`, requireRole('content_editor'), async (req, res, next) => {
     try {
       const item = await Model.findByIdAndUpdate(req.params.id, req.body, {
-        new: true,
+        returnDocument: 'after',
         runValidators: true,
       }).lean();
       if (!item) return res.status(404).json({ error: `${entityType} not found` });
@@ -211,7 +211,7 @@ router.post('/vacancies', requireRole('hr'), async (req, res, next) => {
 
 router.patch('/vacancies/:id', requireRole('hr'), async (req, res, next) => {
   try {
-    const vacancy = await Vacancy.findByIdAndUpdate(req.params.id, req.body, { new: true }).lean();
+    const vacancy = await Vacancy.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' }).lean();
     if (!vacancy) return res.status(404).json({ error: 'Vacancy not found' });
     await logActivity({
       user: req.user,
@@ -273,7 +273,7 @@ router.patch('/applications/:id', requireRole('hr'), async (req, res, next) => {
     const application = await Application.findByIdAndUpdate(
       req.params.id,
       { ...(status ? { status } : {}), ...(hrNotes !== undefined ? { hrNotes } : {}) },
-      { new: true }
+      { returnDocument: 'after' }
     )
       .populate('vacancyId', 'title')
       .lean();
@@ -306,7 +306,7 @@ router.patch('/messages/:id', requireRole('sales', 'content_editor'), async (req
     const msg = await ContactMessage.findByIdAndUpdate(
       req.params.id,
       { status: req.body.status },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     if (!msg) return res.status(404).json({ error: 'Message not found' });
     res.json({ message: msg });
@@ -354,7 +354,7 @@ router.patch('/users/:id', requireRole('super_admin'), async (req, res, next) =>
     const user = await User.findByIdAndUpdate(
       req.params.id,
       { ...(role ? { role } : {}), ...(active !== undefined ? { active } : {}), ...(name ? { name } : {}) },
-      { new: true }
+      { returnDocument: 'after' }
     ).lean();
     if (!user) return res.status(404).json({ error: 'User not found' });
     await logActivity({
@@ -385,7 +385,7 @@ router.put('/settings', requireRole('content_editor', 'super_admin'), async (req
     const settings = await SiteSettings.findOneAndUpdate(
       { singletonKey: 'primary' },
       { $set: req.body },
-      { new: true, upsert: true }
+      { returnDocument: 'after', upsert: true }
     ).lean();
 
     await logActivity({
