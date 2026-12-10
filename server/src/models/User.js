@@ -23,4 +23,8 @@ userSchema.statics.hashPassword = function hashPassword(plain) {
   return bcrypt.hash(plain, 10);
 };
 
+userSchema.statics.comparePassword = function comparePassword(plain, hash) {
+  return bcrypt.compare(plain, hash);
+};
+
 export const User = mongoose.model('User', userSchema);

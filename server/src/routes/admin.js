@@ -1,7 +1,9 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { uploadImage } from '../middleware/upload.js';
 import { logActivity } from '../utils/activityLogger.js';
+import { BUCKETS, findFile, sendStoredFile, storeFile } from '../utils/fileStorage.js';
 import { User, USER_ROLES } from '../models/User.js';
 import { Product } from '../models/Product.js';
 import { Service } from '../models/Service.js';
@@ -49,10 +51,20 @@ router.get('/overview', async (_req, res, next) => {
   }
 });
 
-// Upload image for CMS
-router.post('/upload', requireRole('content_editor'), uploadImage.single('file'), (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'No image file provided' });
-  res.status(201).json({ url: `/uploads/${req.file.filename}`, filename: req.file.originalname });
+// Upload image for CMS (stored in GridFS, served publicly by /api/public/media/:id)
+router.post('/upload', requireRole('content_editor'), uploadImage, async (req, res, next) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: 'No image file provided' });
+    const fileId = await storeFile(BUCKETS.media, {
+      buffer: req.file.buffer,
+      filename: req.file.originalname,
+      contentType: req.file.detectedMimeType,
+      metadata: { uploadedBy: req.user._id },
+    });
+    res.status(201).json({ url: `/api/public/media/${fileId}`, filename: req.file.originalname });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // Quote Requests (sales + super_admin)
@@ -222,6 +234,35 @@ router.get('/applications', requireRole('hr'), async (_req, res, next) => {
       .lean();
     res.json({ applications });
   } catch (err) {
+    next(err);
+  }
+});
+
+// CVs are personal data: HR-only, never cached, and every download is logged.
+router.get('/applications/:id/cv', requireRole('hr'), async (req, res, next) => {
+  try {
+    const application = mongoose.isValidObjectId(req.params.id)
+      ? await Application.findById(req.params.id).lean()
+      : null;
+    const file = application?.cvFileId ? await findFile(BUCKETS.cvs, application.cvFileId) : null;
+    if (!file) return res.status(404).json({ error: 'CV not found' });
+
+    await logActivity({
+      user: req.user,
+      action: 'download',
+      entityType: 'Application',
+      entityId: application._id,
+      summary: `Downloaded CV of ${application.fullName}`,
+    });
+
+    await sendStoredFile(res, BUCKETS.cvs, file, {
+      filename: application.cvOriginalName,
+      contentType: application.cvMimeType,
+      disposition: 'attachment',
+      cacheControl: 'private, no-store',
+    });
+  } catch (err) {
+    if (res.headersSent) return res.destroy(err);
     next(err);
   }
 });

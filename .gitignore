@@ -13,9 +13,8 @@ client/.env
 client/dist/
 server/dist/
 
-# Uploads & logs
-server/uploads/*
-!server/uploads/.gitkeep
+# Logs (uploads now live in MongoDB GridFS; old local folder stays ignored)
+server/uploads/
 *.log
 
 # OS & Editor

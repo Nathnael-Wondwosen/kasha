@@ -25,6 +25,10 @@ const HIRING_STEPS = [
 ];
 import { apiRequest } from '../../services/api.js';
 
+// Must match the server's MAX_UPLOAD_MB (Vercel caps request bodies at 4.5 MB).
+const MAX_CV_MB = 4;
+const MAX_CV_BYTES = MAX_CV_MB * 1024 * 1024;
+
 const FALLBACK_VACANCIES = [
   {
     _id: 'vac-1',
@@ -67,6 +71,10 @@ export default function CareersPage() {
     e.preventDefault();
     if (!cvFile) {
       setError('Please attach your CV (PDF, DOC, or DOCX).');
+      return;
+    }
+    if (cvFile.size > MAX_CV_BYTES) {
+      setError(`Your CV is larger than ${MAX_CV_MB} MB. Please upload a smaller file.`);
       return;
     }
     setSubmitting(true);
@@ -285,7 +293,7 @@ export default function CareersPage() {
                     </div>
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-slate-700">Upload CV (PDF/DOCX, max 5MB) *</label>
+                    <label className="text-xs font-semibold text-slate-700">Upload CV (PDF/DOC/DOCX, max {MAX_CV_MB}MB) *</label>
                     <label className="mt-1 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-royal-200 bg-slate-50/70 px-4 py-4 text-xs font-semibold text-royal-600 hover:bg-royal-50">
                       <Upload className="h-4 w-4" />
                       {cvFile ? cvFile.name : 'Choose CV file'}

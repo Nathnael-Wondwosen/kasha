@@ -1,5 +1,7 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import rateLimit from 'express-rate-limit';
+import { env } from '../config/env.js';
 import { Product } from '../models/Product.js';
 import { Service } from '../models/Service.js';
 import { Project } from '../models/Project.js';
@@ -12,15 +14,36 @@ import { ContactMessage } from '../models/ContactMessage.js';
 import { SiteSettings } from '../models/SiteSettings.js';
 import { uploadCv } from '../middleware/upload.js';
 import { checkSpam } from '../utils/spamGuard.js';
+import { MongoRateLimitStore } from '../utils/mongoRateLimitStore.js';
+import { BUCKETS, deleteFile, findFile, sendStoredFile, storeFile } from '../utils/fileStorage.js';
 
 const router = express.Router();
 
 const formLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 25,
+  limit: 25,
   standardHeaders: true,
   legacyHeaders: false,
+  // Shared across serverless instances; an in-memory count would reset per instance.
+  store: new MongoRateLimitStore({ prefix: 'public-forms' }),
   message: { error: 'Too many submissions. Please wait a few minutes and try again.' },
+});
+
+// Public CMS images (uploaded through POST /api/admin/upload).
+router.get('/media/:id', async (req, res, next) => {
+  try {
+    const file = await findFile(BUCKETS.media, req.params.id);
+    if (!file) return res.status(404).json({ error: 'File not found' });
+    await sendStoredFile(res, BUCKETS.media, file, {
+      contentType: file.metadata?.contentType,
+      disposition: 'inline',
+      // File ids never change content, so browsers and the CDN may cache forever.
+      cacheControl: 'public, max-age=31536000, immutable',
+    });
+  } catch (err) {
+    if (res.headersSent) return res.destroy(err);
+    next(err);
+  }
 });
 
 router.get('/bootstrap', async (_req, res, next) => {
@@ -176,20 +199,25 @@ router.post('/contact', formLimiter, async (req, res, next) => {
   }
 });
 
-router.post('/careers/:vacancyId/apply', formLimiter, uploadCv.single('cv'), async (req, res, next) => {
+router.post('/careers/:vacancyId/apply', formLimiter, uploadCv, async (req, res, next) => {
+  let cvFileId = null;
   try {
     const spam = checkSpam(req.body);
     if (spam.isSpam) {
       return res.status(202).json({ ok: true, message: 'Application received' });
     }
 
-    const vacancy = await Vacancy.findById(req.params.vacancyId);
+    const vacancy = mongoose.isValidObjectId(req.params.vacancyId)
+      ? await Vacancy.findById(req.params.vacancyId)
+      : null;
     if (!vacancy || vacancy.status !== 'open') {
       return res.status(404).json({ error: 'Vacancy is closed or does not exist.' });
     }
 
     if (!req.file) {
-      return res.status(400).json({ error: 'Please attach your CV (PDF, DOC, or DOCX, max 5 MB).' });
+      return res
+        .status(400)
+        .json({ error: `Please attach your CV (PDF, DOC, or DOCX, max ${env.maxUploadMb} MB).` });
     }
 
     const { fullName, email, phone, coverNote } = req.body || {};
@@ -197,14 +225,23 @@ router.post('/careers/:vacancyId/apply', formLimiter, uploadCv.single('cv'), asy
       return res.status(400).json({ error: 'Full name, email, and phone are required.' });
     }
 
+    cvFileId = await storeFile(BUCKETS.cvs, {
+      buffer: req.file.buffer,
+      filename: req.file.originalname,
+      contentType: req.file.detectedMimeType,
+      metadata: { vacancyId: vacancy._id },
+    });
+
     const application = await Application.create({
       vacancyId: vacancy._id,
       fullName,
       email,
       phone,
       coverNote,
-      cvUrl: `/uploads/${req.file.filename}`,
+      cvFileId,
       cvOriginalName: req.file.originalname,
+      cvMimeType: req.file.detectedMimeType,
+      cvSize: req.file.size,
     });
 
     res.status(201).json({
@@ -213,6 +250,8 @@ router.post('/careers/:vacancyId/apply', formLimiter, uploadCv.single('cv'), asy
       message: 'Application submitted successfully.',
     });
   } catch (err) {
+    // Don't leave an orphaned CV behind if the application wasn't saved.
+    if (cvFileId) await deleteFile(BUCKETS.cvs, cvFileId);
     next(err);
   }
 });
