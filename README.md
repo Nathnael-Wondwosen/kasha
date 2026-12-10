@@ -32,6 +32,8 @@ kasha/
 
 ## Quick Start
 
+Requires Node.js 20.19+ and MongoDB 4.4+.
+
 1. **Configure environment**
    - Copy `server/.env.example` to `server/.env` and set `MONGO_URI` and `JWT_SECRET`.
 2. **Install dependencies**
@@ -65,6 +67,8 @@ The frontend and API deploy together as one Vercel project from the repository r
 | `JWT_SECRET` | Yes | At least 32 random characters: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. Use different values for Preview and Production. The API refuses to start if it is missing, short, or the example value. |
 | `JWT_EXPIRES_IN` | No | Default `7d`. |
 | `MAX_UPLOAD_MB` | No | Default `4`. Capped at 4 on Vercel, which rejects request bodies over 4.5 MB. |
+
+The API needs **Node.js 20.19 or newer**, as required by Mongoose 9 and MongoDB driver 7, and **MongoDB 4.4 or newer**. Check the Node version under Project Settings → Build and Deployment → Node.js Version.
 
 `NODE_ENV` and `CLIENT_ORIGIN` don't need to be set on Vercel: the site and API share one origin, and any Vercel deployment is treated as production.
 

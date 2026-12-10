@@ -16,7 +16,7 @@ export const Counter = mongoose.model('Counter', counterSchema);
  */
 export async function nextSequence(name) {
   const update = { $inc: { seq: 1 } };
-  const options = { upsert: true, new: true, lean: true };
+  const options = { upsert: true, returnDocument: 'after', lean: true };
   try {
     return (await Counter.findOneAndUpdate({ _id: name }, update, options)).seq;
   } catch (err) {
