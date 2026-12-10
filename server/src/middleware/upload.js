@@ -64,7 +64,13 @@ function singleFileUpload({ field, formats, label }) {
 
   return (req, res, next) => {
     parse(req, res, (err) => {
-      if (err) return next(err);
+      if (err) {
+        // Multer limit errors and our own filter errors already carry a status.
+        // Anything else is the multipart parser rejecting a malformed body
+        // (e.g. "Unexpected end of form"): the client's fault, not a 500.
+        const isKnown = err instanceof multer.MulterError || err.status;
+        return next(isKnown ? err : httpError(400, 'The upload could not be read. Please try again.'));
+      }
       if (!req.file) return next();
 
       const ext = path.extname(req.file.originalname).toLowerCase();
