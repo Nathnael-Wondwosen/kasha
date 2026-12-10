@@ -1,86 +1,146 @@
 import { Link } from 'react-router-dom';
-import { Mail, MapPin, Phone, Send, Sprout } from 'lucide-react';
+import { ArrowRight, ArrowUp, Mail, MapPin, Phone, Send, Sprout } from 'lucide-react';
 import { useSite } from '../context/SiteContext.jsx';
+
+const COMPANY_LINKS = [
+  { to: '/about', label: 'About Us' },
+  { to: '/services', label: 'Export & Sourcing Services' },
+  { to: '/quality', label: 'Quality & Cold Chain' },
+  { to: '/projects', label: 'Farms & Supply Programmes' },
+  { to: '/news', label: 'News & Harvest Updates' },
+  { to: '/gallery', label: 'Photo Gallery' },
+];
+
+const BUYER_LINKS = [
+  { to: '/products', label: 'Export Catalogue' },
+  { to: '/products#calendar', label: 'Seasonal Calendar' },
+  { to: '/careers', label: 'Careers & Vacancies' },
+  { to: '/contact', label: 'Contact Us' },
+  { to: '/legal', label: 'Privacy Policy & Terms' },
+];
+
+function FooterLinks({ title, links, extra }) {
+  return (
+    <div>
+      <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">{title}</h4>
+      <ul className="mt-5 space-y-3 text-sm">
+        {links.map((l) => (
+          <li key={l.to}>
+            <Link to={l.to} className="group inline-flex items-center text-slate-400 transition hover:text-white">
+              <span className="mr-0 h-px w-0 bg-cyan-300 transition-all duration-300 group-hover:mr-2 group-hover:w-3" />
+              {l.label}
+            </Link>
+          </li>
+        ))}
+        {extra}
+      </ul>
+    </div>
+  );
+}
 
 export default function Footer() {
   const { settings, openRfq } = useSite();
   const contacts = settings?.contacts || {};
+  const companyName = settings?.companyName || 'Kasha Trading';
+  const brandName = companyName.replace(/\s*\[Placeholder\]/i, '');
 
   return (
-    <footer className="bg-navy-900 text-slate-300">
-      <div className="page-container py-16">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+    <footer className="relative isolate overflow-hidden bg-navy-950 text-slate-300">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent" />
+      <div className="bg-grid-pattern absolute inset-0 -z-10 opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" />
+      <div className="absolute -left-32 -top-32 -z-10 h-96 w-96 rounded-full bg-royal-600/15 blur-[120px]" />
+
+      <div className="page-container pb-10 pt-16 sm:pt-20">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand */}
-          <div className="space-y-4">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-700 text-cyan-400">
+          <div className="space-y-6 lg:col-span-3">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-navy-800 to-navy-900 text-cyan-300 ring-1 ring-cyan-400/30">
                 <Sprout className="h-5 w-5" />
-              </div>
-              <span className="text-lg font-bold text-white">
-                {settings?.companyName || 'Kasha Trading'}
               </span>
+              <span className="text-xl font-extrabold tracking-tight text-white">{brandName}</span>
             </div>
-            <p className="text-sm leading-relaxed text-slate-400">
-              {settings?.tagline || 'Ethiopian Fresh Produce & Agricultural Exports.'}
+            <p className="max-w-sm text-sm leading-relaxed text-slate-400">
+              {settings?.tagline || 'Ethiopian Fresh Produce & Agricultural Exports.'} Sourced at the farm gate, graded
+              in our packhouse and shipped cold to buyers worldwide.
             </p>
-            <button type="button" onClick={() => openRfq()} className="btn-primary px-5 py-2.5 text-xs">
-              Request a Quote
+            <button type="button" onClick={() => openRfq()} className="btn-glow group px-6 py-3">
+              Request a Quote <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </button>
           </div>
 
-          {/* Company Links */}
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-royal-400">Company</h4>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
-              <li><Link to="/about" className="transition hover:text-white">About Us</Link></li>
-              <li><Link to="/services" className="transition hover:text-white">Export & Sourcing Services</Link></li>
-              <li><Link to="/quality" className="transition hover:text-white">Quality & Cold Chain</Link></li>
-              <li><Link to="/projects" className="transition hover:text-white">Farms & Supply Programmes</Link></li>
-              <li><Link to="/news" className="transition hover:text-white">News & Harvest Updates</Link></li>
-              <li><Link to="/gallery" className="transition hover:text-white">Photo Gallery</Link></li>
-            </ul>
+          <div className="lg:col-span-3 lg:pl-6">
+            <FooterLinks title="Company" links={COMPANY_LINKS} />
           </div>
 
-          {/* Export Desk */}
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-royal-400">Buyer Resources</h4>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-400">
-              <li><Link to="/products" className="transition hover:text-white">Export Catalogue</Link></li>
-              <li><Link to="/products#calendar" className="transition hover:text-white">Seasonal Calendar</Link></li>
-              <li><Link to="/careers" className="transition hover:text-white">Careers & Vacancies</Link></li>
-              <li><Link to="/contact" className="transition hover:text-white">Contact Us</Link></li>
-              <li><Link to="/legal" className="transition hover:text-white">Privacy Policy & Terms</Link></li>
-              <li><Link to="/admin" className="font-semibold text-royal-400 hover:text-royal-300">Staff Admin Portal →</Link></li>
-            </ul>
+          <div className="lg:col-span-2">
+            <FooterLinks
+              title="Buyer Resources"
+              links={BUYER_LINKS}
+              extra={
+                <li>
+                  <Link to="/admin" className="font-semibold text-royal-400 transition hover:text-royal-300">
+                    Staff Admin Portal →
+                  </Link>
+                </li>
+              }
+            />
           </div>
 
           {/* Contact */}
-          <div>
-            <h4 className="text-xs font-bold uppercase tracking-wider text-royal-400">Export Desk</h4>
-            <ul className="mt-4 space-y-3 text-sm text-slate-400">
-              <li className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-royal-400" />
-                <span>{contacts.address || 'Addis Ababa, Ethiopia [Placeholder]'}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 shrink-0 text-royal-400" />
-                <span>{contacts.phone || '+251 11 000 0000'}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Mail className="h-4 w-4 shrink-0 text-royal-400" />
-                <span>{contacts.email || 'exports@kasha-placeholder.com'}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Send className="h-4 w-4 shrink-0 text-royal-400" />
-                <span>WhatsApp / Telegram: {contacts.telegram || '@kasha_trading_placeholder'}</span>
-              </li>
+          <div className="lg:col-span-4">
+            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">Export Desk</h4>
+            <ul className="mt-5 grid gap-3 text-sm">
+              {[
+                { icon: MapPin, text: contacts.address || 'Addis Ababa, Ethiopia [Placeholder]' },
+                {
+                  icon: Phone,
+                  text: contacts.phone || '+251 11 000 0000',
+                  href: contacts.phone ? `tel:${contacts.phone.replace(/[^\d+]/g, '')}` : undefined,
+                },
+                {
+                  icon: Mail,
+                  text: contacts.email || 'exports@kasha-placeholder.com',
+                  href: `mailto:${contacts.email || 'exports@kasha-placeholder.com'}`,
+                },
+                { icon: Send, text: `WhatsApp / Telegram: ${contacts.telegram || '@kasha_trading_placeholder'}` },
+              ].map(({ icon: Icon, text, href }) => {
+                const inner = (
+                  <>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-cyan-300 ring-1 ring-white/10 transition group-hover:bg-cyan-400/15">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <span className="pt-2 text-slate-400 transition group-hover:text-white">{text}</span>
+                  </>
+                );
+                return (
+                  <li key={text}>
+                    {href ? (
+                      <a href={href} className="group flex items-start gap-3">
+                        {inner}
+                      </a>
+                    ) : (
+                      <div className="group flex items-start gap-3">{inner}</div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-navy-800 pt-8 text-xs text-slate-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} {settings?.companyName || 'Kasha Trading'}. All rights reserved.</p>
-          <p>Placeholder figures & certificates shown pending company verification.</p>
+        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-slate-500 sm:flex-row">
+          <p>
+            © {new Date().getFullYear()} {companyName}. All rights reserved.
+          </p>
+          <p className="text-center">Placeholder figures & certificates shown pending company verification.</p>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            className="group inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 font-semibold text-slate-300 transition hover:border-cyan-300/50 hover:text-white"
+          >
+            Back to top <ArrowUp className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5" />
+          </button>
         </div>
       </div>
     </footer>

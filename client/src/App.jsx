@@ -15,6 +15,7 @@ import ContactPage from './pages/public/ContactPage.jsx';
 import { GalleryPage, LegalPage, NewsPage, ProjectsPage } from './pages/public/SecondaryPages.jsx';
 import AdminLoginPage from './pages/admin/AdminLoginPage.jsx';
 import AdminDashboard from './pages/admin/AdminDashboard.jsx';
+import { ScrollToTop } from './components/Motion.jsx';
 
 function PublicLayout() {
   return (
@@ -35,6 +36,7 @@ export default function App() {
       <AuthProvider>
         <SiteProvider>
           <BrowserRouter>
+            <ScrollToTop />
             <Routes>
               <Route element={<PublicLayout />}>
                 <Route path="/" element={<HomePage />} />
