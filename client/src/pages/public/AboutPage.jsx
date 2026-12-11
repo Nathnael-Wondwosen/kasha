@@ -87,7 +87,7 @@ export default function AboutPage() {
         <div className={`${CONTAINER} grid items-center gap-12 lg:grid-cols-2`}>
           <div>
             <SectionHeading eyebrow="Who We Are" title={`${companyName}: a farm-to-port trading partner`} />
-            <div className="mt-6 space-y-4 text-base leading-relaxed text-slate-600">
+            <div className="text-justify-prose mt-6 space-y-4 text-base leading-relaxed text-slate-600">
               <p>
                 {companyName} is an Ethiopian agricultural trading company that sources, grades, packs and exports fresh
                 produce and commodities for wholesale, retail and food-service buyers abroad. We also import agricultural
@@ -108,7 +108,7 @@ export default function AboutPage() {
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <img src="/images/hero-farm.jpg" alt="Ethiopian farmland" className="aspect-[3/4] w-full rounded-3xl object-cover shadow-card" />
+            <img src="/images/hero-farm.jpg" alt="Ethiopian farmland" className="h-full w-full rounded-3xl object-cover shadow-card" />
             <div className="grid gap-4">
               <img src="/images/packhouse-coldchain.jpg" alt="Export packhouse" className="aspect-square w-full rounded-3xl object-cover shadow-card" />
               <img src="/images/cargo-logistics.jpg" alt="Air cargo loading" className="aspect-square w-full rounded-3xl object-cover shadow-card" />

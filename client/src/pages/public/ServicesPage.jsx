@@ -131,7 +131,7 @@ export default function ServicesPage() {
                       </span>
                     </div>
                     <h3 className="mt-5 text-2xl font-extrabold tracking-tight sm:text-[1.75rem] text-navy-900">{srv.title}</h3>
-                    <p className="mt-3 text-base leading-relaxed text-slate-600">{srv.summary}</p>
+                    <p className="text-justify-prose mt-3 text-base leading-relaxed text-slate-600">{srv.summary}</p>
                     {SERVICE_DETAILS[srv.category] && (
                       <p className="mt-3 text-sm italic text-slate-500">{SERVICE_DETAILS[srv.category]}</p>
                     )}
@@ -164,12 +164,12 @@ export default function ServicesPage() {
           />
           <div className="mt-10 grid gap-6 lg:grid-cols-3">
             {LOGISTICS.map(({ icon: Icon, title, desc, points }) => (
-              <div key={title} className="rounded-3xl border border-slate-200/80 bg-white p-8 shadow-card">
+              <div key={title} className="flex flex-col rounded-3xl border border-slate-200/80 bg-white p-8 shadow-card">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-navy-900 text-cyan-400">
                   <Icon className="h-6 w-6" />
                 </div>
                 <h3 className="mt-5 text-xl font-bold text-navy-900">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{desc}</p>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{desc}</p>
                 <ul className="mt-5 space-y-2 border-t border-slate-100 pt-5">
                   {points.map((p) => (
                     <li key={p} className="flex items-center gap-2 text-sm text-slate-700">

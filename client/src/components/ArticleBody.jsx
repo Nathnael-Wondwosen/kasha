@@ -95,7 +95,7 @@ export default function ArticleBody({ body, className = '' }) {
           );
         }
         return (
-          <p key={i} className="my-6 first:mt-0">
+          <p key={i} className="text-justify-prose my-6 first:mt-0">
             {b.text}
           </p>
         );

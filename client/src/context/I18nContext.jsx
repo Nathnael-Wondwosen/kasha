@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { DICTIONARY } from '../data/i18n.js';
 
 const I18nContext = createContext(null);
@@ -12,6 +12,11 @@ export function I18nProvider({ children }) {
   };
 
   const t = DICTIONARY[lang] || DICTIONARY.en;
+
+  // Keeps <html lang> in step with the chosen language, for screen readers and correct hyphenation.
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   return (
     <I18nContext.Provider value={{ lang, switchLang, t }}>
