@@ -86,7 +86,7 @@ export function AboutIntro({ companyName }) {
           <h2 className="mt-3 text-[1.75rem] font-extrabold leading-[1.18] tracking-tight sm:text-[2rem] lg:text-[2.375rem] text-navy-900">
             Ethiopian produce, delivered to <span className="text-gradient-royal">international standards</span>
           </h2>
-          <p className="mt-6 text-base leading-relaxed text-slate-600 sm:text-[17px]">
+          <p className="text-justify-prose mt-6 text-base leading-relaxed text-slate-600 sm:text-[17px]">
             {companyName} sources, grades, packs and exports fresh produce and agricultural commodities from Ethiopia
             for wholesale, retail and food-service buyers abroad. We work directly with growers, so quality and
             volume are agreed before harvest — not discovered on arrival.

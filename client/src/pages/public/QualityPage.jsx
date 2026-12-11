@@ -135,7 +135,7 @@ export default function QualityPage() {
             intro="Indicative values. Final specifications are confirmed per contract and buyer requirements."
           />
           <div className="mt-10 overflow-x-auto rounded-3xl border border-slate-200/80 shadow-card">
-            <table className="w-full min-w-[640px] text-left text-sm">
+            <table className="w-full min-w-[640px] text-left text-sm tabular-nums">
               <thead className="bg-navy-900 text-xs uppercase tracking-wider text-cyan-400">
                 <tr>
                   <th className="px-6 py-4">Product</th>

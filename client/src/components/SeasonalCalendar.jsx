@@ -7,6 +7,85 @@ const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'Ju
 
 const clean = (s = '') => String(s).replace(/\s*\[(placeholder|sample)\]/gi, '');
 
+/** First in-season month after `from` (wrapping round the year), or null when the product has no window. */
+function nextWindow(months = [], from) {
+  for (let k = 1; k <= 12; k += 1) {
+    const m = ((from - 1 + k) % 12) + 1;
+    if (months.includes(m)) return m;
+  }
+  return null;
+}
+
+/** Phone layout: one card per product with a status for the chosen month and a compact 12-month strip. */
+function MobileList({ products, focusMonth, selected, currentMonth, inSeason, name, onSelectProduct }) {
+  return (
+    <ul className="divide-y divide-slate-100 md:hidden">
+      {products.map((p) => {
+        const ready = inSeason(p, focusMonth);
+        const back = ready ? null : nextWindow(p.seasonMonths, focusMonth);
+        const dim = selected && !ready;
+        return (
+          <li key={p._id || p.slug} className={`px-4 py-4 transition-opacity duration-300 ${dim ? 'opacity-50' : ''}`}>
+            <div className="flex items-start gap-3">
+              <img src={p.imageUrl || '/images/hero-farm.jpg'} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" loading="lazy" />
+              <div className="min-w-0 flex-1">
+                <div className="font-semibold leading-snug text-navy-900">{name(p)}</div>
+                <div className="truncate text-xs text-slate-500">{clean(p.origin)}</div>
+              </div>
+              <span
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                  ready ? 'bg-royal-50 text-royal-700' : 'bg-slate-100 text-slate-500'
+                }`}
+              >
+                <span className={`h-1.5 w-1.5 rounded-full ${ready ? 'bg-royal-600' : 'bg-slate-400'}`} />
+                {ready ? 'In season' : back ? `Back in ${MONTHS[back - 1]}` : 'Off season'}
+              </span>
+            </div>
+
+            {/* 12-month strip: filled = in season, the chosen month is marked. */}
+            <div className="mt-3.5" aria-label={`${p.name}: in season ${(p.seasonMonths || []).map((m) => MONTH_NAMES[m - 1]).join(', ') || 'no months listed'}`}>
+              <div className="grid grid-cols-12" aria-hidden="true">
+                {MONTHS.map((m, i) => {
+                  const month = i + 1;
+                  const on = inSeason(p, month);
+                  const prev = month > 1 && inSeason(p, month - 1);
+                  const next = month < 12 && inSeason(p, month + 1);
+                  return (
+                    <span key={m} className={`flex h-4 items-center ${month === focusMonth ? 'rounded-md bg-royal-50' : ''}`}>
+                      <span
+                        className={`block h-2 w-full ${
+                          on
+                            ? `bg-royal-600 ${prev ? '' : 'ml-0.5 rounded-l-full'} ${next ? '' : 'mr-0.5 rounded-r-full'}`
+                            : 'mx-0.5 rounded-full bg-slate-100'
+                        }`}
+                      />
+                    </span>
+                  );
+                })}
+              </div>
+              <div className="mt-1 grid grid-cols-12 text-center text-[10px] font-medium text-slate-400" aria-hidden="true">
+                {MONTHS.map((m, i) => (
+                  <span key={m} className={i + 1 === focusMonth ? 'font-bold text-royal-700' : i + 1 === currentMonth ? 'text-leaf-500' : ''}>
+                    {m[0]}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {onSelectProduct && (
+              <div className="mt-3 flex justify-end">
+                <button type="button" onClick={() => onSelectProduct(p)} className="link-arrow text-xs">
+                  Request a quote <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export default function SeasonalCalendar({ products = [], onSelectProduct }) {
   const { lang } = useI18n();
   const currentMonth = new Date().getMonth() + 1;
@@ -31,7 +110,7 @@ export default function SeasonalCalendar({ products = [], onSelectProduct }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-5 rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-card">
+        <div className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-card sm:gap-5 sm:px-6 sm:py-5">
           <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-royal-50 text-royal-600">
             <CalendarDays className="h-6 w-6" />
           </span>
@@ -60,7 +139,7 @@ export default function SeasonalCalendar({ products = [], onSelectProduct }) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => setSelected(on ? null : month)}
-                  className={`relative rounded-lg py-2 text-xs font-semibold transition-all ${
+                  className={`relative rounded-lg py-2.5 text-xs font-semibold transition-all sm:py-2 ${
                     on ? 'bg-white text-navy-900 shadow-sm' : 'text-slate-500 hover:text-navy-900'
                   }`}
                 >
@@ -95,8 +174,18 @@ export default function SeasonalCalendar({ products = [], onSelectProduct }) {
           </div>
         </div>
 
-        {/* Matrix */}
-        <div className="overflow-x-auto">
+        <MobileList
+          products={products}
+          focusMonth={focusMonth}
+          selected={selected}
+          currentMonth={currentMonth}
+          inSeason={inSeason}
+          name={name}
+          onSelectProduct={onSelectProduct}
+        />
+
+        {/* Matrix (tablet and up) */}
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[760px] table-fixed border-collapse text-left text-sm lg:min-w-[900px]">
             <colgroup>
               <col className="w-44 sm:w-64 lg:w-[19rem]" />
