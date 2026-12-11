@@ -4,6 +4,8 @@ import { requireAuth, requireRole } from '../middleware/auth.js';
 import { uploadImage } from '../middleware/upload.js';
 import { logActivity } from '../utils/activityLogger.js';
 import { BUCKETS, findFile, sendStoredFile, storeFile } from '../utils/fileStorage.js';
+import { cleanNewsInput, slugify, uniqueSlug } from '../utils/news.js';
+import { cleanTheme } from '../utils/theme.js';
 import { User, USER_ROLES } from '../models/User.js';
 import { Product } from '../models/Product.js';
 import { Service } from '../models/Service.js';
@@ -20,32 +22,64 @@ import { ActivityLog } from '../models/ActivityLog.js';
 const router = express.Router();
 router.use(requireAuth);
 
-// Overview KPIs
-router.get('/overview', async (_req, res, next) => {
-  try {
-    const [
-      newQuotes,
-      totalQuotes,
-      openVacancies,
-      recentApplications,
-      unreadMessages,
-      latestQuotes,
-      latestApplications,
-    ] = await Promise.all([
-      QuoteRequest.countDocuments({ status: 'new' }),
-      QuoteRequest.countDocuments(),
-      Vacancy.countDocuments({ status: 'open' }),
-      Application.countDocuments({ status: 'new' }),
-      ContactMessage.countDocuments({ status: 'unread' }),
-      QuoteRequest.find().sort({ createdAt: -1 }).limit(5).populate('assignedTo', 'name email').lean(),
-      Application.find().sort({ createdAt: -1 }).limit(5).populate('vacancyId', 'title').lean(),
-    ]);
+// Overview KPIs. Each block is only computed for roles that may see it.
+const can = (user, ...roles) => user.role === 'super_admin' || roles.includes(user.role);
+const WEEKS = 8;
 
-    res.json({
-      counts: { newQuotes, totalQuotes, openVacancies, recentApplications, unreadMessages },
-      latestQuotes,
-      latestApplications,
-    });
+router.get('/overview', async (req, res, next) => {
+  try {
+    const out = { counts: {} };
+    const jobs = [];
+
+    if (can(req.user, 'sales')) {
+      const since = new Date();
+      since.setHours(0, 0, 0, 0);
+      since.setDate(since.getDate() - since.getDay() - (WEEKS - 1) * 7); // start of the week, WEEKS weeks back
+      jobs.push(
+        QuoteRequest.countDocuments({ status: 'new' }).then((n) => (out.counts.newQuotes = n)),
+        QuoteRequest.countDocuments().then((n) => (out.counts.totalQuotes = n)),
+        QuoteRequest.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]).then((rows) => {
+          out.quotePipeline = Object.fromEntries(rows.map((r) => [r._id, r.count]));
+        }),
+        QuoteRequest.find({ createdAt: { $gte: since } }, { createdAt: 1 }).lean().then((rows) => {
+          const weeks = Array.from({ length: WEEKS }, (_, i) => {
+            const start = new Date(since);
+            start.setDate(start.getDate() + i * 7);
+            return { weekStart: start.toISOString(), count: 0 };
+          });
+          rows.forEach((q) => {
+            const i = Math.floor((new Date(q.createdAt) - since) / (7 * 86400000));
+            if (weeks[i]) weeks[i].count += 1;
+          });
+          out.quotesByWeek = weeks;
+        }),
+        QuoteRequest.find().sort({ createdAt: -1 }).limit(6).populate('assignedTo', 'name email').lean().then((r) => (out.latestQuotes = r)),
+      );
+    }
+    if (can(req.user, 'sales', 'content_editor')) {
+      jobs.push(
+        ContactMessage.countDocuments({ status: 'unread' }).then((n) => (out.counts.unreadMessages = n)),
+        ContactMessage.find().sort({ createdAt: -1 }).limit(5).lean().then((r) => (out.latestMessages = r)),
+      );
+    }
+    if (can(req.user, 'hr')) {
+      jobs.push(
+        Vacancy.countDocuments({ status: 'open' }).then((n) => (out.counts.openVacancies = n)),
+        Application.countDocuments({ status: 'new' }).then((n) => (out.counts.recentApplications = n)),
+        Application.find().sort({ createdAt: -1 }).limit(5).populate('vacancyId', 'title').lean().then((r) => (out.latestApplications = r)),
+      );
+    }
+    if (can(req.user, 'content_editor')) {
+      const now = new Date();
+      jobs.push(
+        NewsPost.countDocuments({ published: true, publishedAt: { $lte: now } }).then((n) => (out.counts.liveNews = n)),
+        NewsPost.countDocuments({ published: false }).then((n) => (out.counts.draftNews = n)),
+        Product.countDocuments({ active: true }).then((n) => (out.counts.activeProducts = n)),
+      );
+    }
+
+    await Promise.all(jobs);
+    res.json(out);
   } catch (err) {
     next(err);
   }
@@ -180,7 +214,79 @@ function registerContentCrud(pathName, Model, entityType, sort = { createdAt: -1
 registerContentCrud('products', Product, 'Product', { name: 1 });
 registerContentCrud('services', Service, 'Service', { order: 1 });
 registerContentCrud('projects', Project, 'Project', { createdAt: -1 });
-registerContentCrud('news', NewsPost, 'NewsPost', { publishedAt: -1 });
+
+// News (content_editor + super_admin). Dedicated routes rather than the generic CRUD helper:
+// fields are validated and whitelisted, slugs are generated and kept unique.
+router.get('/news', requireRole('content_editor'), async (_req, res, next) => {
+  try {
+    const items = await NewsPost.find().sort({ publishedAt: -1 }).lean();
+    res.json({ items });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/news', requireRole('content_editor'), async (req, res, next) => {
+  try {
+    const data = cleanNewsInput(req.body);
+    data.slug = await uniqueSlug(data.slug || slugify(data.title));
+    const item = await NewsPost.create(data);
+    await logActivity({
+      user: req.user,
+      action: 'create',
+      entityType: 'NewsPost',
+      entityId: item._id,
+      summary: `${item.published ? 'Published' : 'Drafted'} news: ${item.title}`,
+    });
+    res.status(201).json({ item });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch('/news/:id', requireRole('content_editor'), async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Article not found' });
+    const data = cleanNewsInput(req.body, { partial: true });
+    if (data.slug !== undefined) {
+      data.slug = await uniqueSlug(data.slug || slugify(data.title || ''), req.params.id);
+    }
+    const item = await NewsPost.findByIdAndUpdate(req.params.id, data, {
+      returnDocument: 'after',
+      runValidators: true,
+    }).lean();
+    if (!item) return res.status(404).json({ error: 'Article not found' });
+    await logActivity({
+      user: req.user,
+      action: 'update',
+      entityType: 'NewsPost',
+      entityId: item._id,
+      summary: `Updated news: ${item.title}`,
+    });
+    res.json({ item });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.delete('/news/:id', requireRole('content_editor'), async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Article not found' });
+    const item = await NewsPost.findByIdAndDelete(req.params.id).lean();
+    if (!item) return res.status(404).json({ error: 'Article not found' });
+    await logActivity({
+      user: req.user,
+      action: 'delete',
+      entityType: 'NewsPost',
+      entityId: req.params.id,
+      summary: `Deleted news: ${item.title}`,
+    });
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
 registerContentCrud('gallery', GalleryItem, 'GalleryItem', { createdAt: -1 });
 
 // Careers & Applications (hr + super_admin)
@@ -331,6 +437,10 @@ router.post('/users', requireRole('super_admin'), async (req, res, next) => {
     if (!name || !email || !password) {
       return res.status(400).json({ error: 'Name, email, and password are required' });
     }
+    if (role !== undefined && !USER_ROLES.includes(role)) return res.status(400).json({ error: 'Invalid role' });
+    if (typeof password !== 'string' || password.length < 8) {
+      return res.status(400).json({ error: 'Password must be at least 8 characters' });
+    }
     const passwordHash = await User.hashPassword(password);
     const user = await User.create({ name, email, passwordHash, role: role || 'content_editor' });
     await logActivity({
@@ -351,10 +461,17 @@ router.post('/users', requireRole('super_admin'), async (req, res, next) => {
 router.patch('/users/:id', requireRole('super_admin'), async (req, res, next) => {
   try {
     const { role, active, name } = req.body || {};
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'User not found' });
+    if (role !== undefined && !USER_ROLES.includes(role)) return res.status(400).json({ error: 'Invalid role' });
+    if (active !== undefined && typeof active !== 'boolean') return res.status(400).json({ error: 'active must be true or false' });
+    // Nobody can lock themselves out: no changing your own role or deactivating your own account.
+    if (String(req.params.id) === String(req.user._id) && (role !== undefined || active === false)) {
+      return res.status(400).json({ error: 'You cannot change your own role or deactivate your own account.' });
+    }
     const user = await User.findByIdAndUpdate(
       req.params.id,
-      { ...(role ? { role } : {}), ...(active !== undefined ? { active } : {}), ...(name ? { name } : {}) },
-      { returnDocument: 'after' }
+      { ...(role ? { role } : {}), ...(active !== undefined ? { active } : {}), ...(typeof name === 'string' && name.trim() ? { name: name.trim() } : {}) },
+      { returnDocument: 'after', runValidators: true }
     ).lean();
     if (!user) return res.status(404).json({ error: 'User not found' });
     await logActivity({
@@ -380,12 +497,17 @@ router.get('/settings', requireRole('content_editor', 'super_admin'), async (_re
   }
 });
 
+// Fields an admin may change through the general settings form. The theme has its own validated route.
+const EDITABLE_SETTINGS = ['companyName', 'tagline', 'logoUrl', 'companyProfileUrl', 'contacts', 'socialLinks', 'seo', 'hero', 'keyFigures', 'certifications', 'about'];
+
 router.put('/settings', requireRole('content_editor', 'super_admin'), async (req, res, next) => {
   try {
+    const body = req.body && typeof req.body === 'object' ? req.body : {};
+    const update = Object.fromEntries(EDITABLE_SETTINGS.filter((k) => body[k] !== undefined).map((k) => [k, body[k]]));
     const settings = await SiteSettings.findOneAndUpdate(
       { singletonKey: 'primary' },
-      { $set: req.body },
-      { returnDocument: 'after', upsert: true }
+      { $set: update },
+      { returnDocument: 'after', upsert: true, runValidators: true }
     ).lean();
 
     await logActivity({
@@ -397,6 +519,29 @@ router.put('/settings', requireRole('content_editor', 'super_admin'), async (req
     });
 
     res.json({ settings });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Appearance: brand colours, fonts and shape. Whitelisted values only (see utils/theme.js).
+router.put('/settings/theme', requireRole('content_editor', 'super_admin'), async (req, res, next) => {
+  try {
+    const theme = cleanTheme(req.body);
+    const set = Object.fromEntries(Object.entries(theme).map(([k, v]) => [`theme.${k}`, v]));
+    const settings = await SiteSettings.findOneAndUpdate(
+      { singletonKey: 'primary' },
+      { $set: set },
+      { returnDocument: 'after', upsert: true }
+    ).lean();
+    await logActivity({
+      user: req.user,
+      action: 'update',
+      entityType: 'SiteSettings',
+      entityId: settings._id,
+      summary: `Updated site appearance${theme.preset ? ` (${theme.preset})` : ''}`,
+    });
+    res.json({ theme: settings.theme });
   } catch (err) {
     next(err);
   }

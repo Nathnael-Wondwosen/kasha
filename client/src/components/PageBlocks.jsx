@@ -2,11 +2,10 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronRight, Mail, MessageCircle, Plus } from 'lucide-react';
 import { useSite } from '../context/SiteContext.jsx';
 import { Reveal } from './Motion.jsx';
-import Swash from './Swash.jsx';
 
 export const CONTAINER = 'page-container';
 
-/** Full-width image banner used at the top of every inner page. */
+/** Compact image banner at the top of every inner page: breadcrumb, title, subtitle. (`badge` is accepted but no longer shown.) */
 export function PageHero({ badge, title, accent, subtitle, image, crumb, stats = [], children }) {
   return (
     <section className="relative isolate overflow-hidden bg-navy-950 text-white">
@@ -19,56 +18,42 @@ export function PageHero({ badge, title, accent, subtitle, image, crumb, stats =
         <div className="absolute -bottom-24 right-10 h-72 w-72 rounded-full bg-cyan-400/10 blur-[100px]" />
       </div>
 
-      <div className={`relative ${CONTAINER} pb-16 pt-32 sm:pb-20 sm:pt-36 lg:pb-24 lg:pt-44`}>
-        <nav className="animate-fade-up flex items-center gap-1.5 text-xs font-semibold text-slate-300/80" aria-label="Breadcrumb">
+      <div className={`relative ${CONTAINER} pb-12 pt-28 sm:pb-14 sm:pt-32 lg:pb-16 lg:pt-36`}>
+        <nav className="animate-fade-up flex items-center gap-1.5 text-xs font-medium text-slate-300/80" aria-label="Breadcrumb">
           <Link to="/" className="transition hover:text-white">
             Home
           </Link>
-          <ChevronRight className="h-3.5 w-3.5" />
+          <ChevronRight className="h-3 w-3" />
           <span className="text-cyan-300">{crumb || title}</span>
         </nav>
-        <span
-          className="animate-fade-up mt-6 inline-flex items-center gap-2.5 rounded-full border border-cyan-300/30 bg-white/5 py-1.5 pl-2 pr-4 text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-200 backdrop-blur-md"
+        <h1
+          className="animate-fade-up mt-4 max-w-3xl font-display text-[2rem] font-extrabold leading-[1.12] tracking-tight sm:text-[2.5rem] lg:text-[2.875rem]"
           style={{ animationDelay: '80ms' }}
         >
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-leaf-400/15">
-            <span className="h-1.5 w-1.5 rounded-full bg-leaf-400" />
-          </span>
-          {badge}
-        </span>
-        <h1
-          className="animate-fade-up mt-6 max-w-4xl font-display text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl"
-          style={{ animationDelay: '160ms' }}
-        >
-          {title}{' '}
-          {accent && (
-            <Swash textClass="text-cyan-300" strokeClass="text-leaf-400/80" delay={500}>
-              {accent}
-            </Swash>
-          )}
+          {title} {accent && <span className="text-cyan-300">{accent}</span>}
         </h1>
         {subtitle && (
           <p
-            className="animate-fade-up mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg"
-            style={{ animationDelay: '240ms' }}
+            className="animate-fade-up mt-4 max-w-2xl text-[15px] leading-relaxed text-slate-300 sm:text-base"
+            style={{ animationDelay: '160ms' }}
           >
             {subtitle}
           </p>
         )}
         {children && (
-          <div className="animate-fade-up mt-9 flex flex-wrap items-center gap-4" style={{ animationDelay: '320ms' }}>
+          <div className="animate-fade-up mt-7 flex flex-wrap items-center gap-4" style={{ animationDelay: '240ms' }}>
             {children}
           </div>
         )}
         {stats.length > 0 && (
           <dl
-            className="animate-fade-up mt-12 grid max-w-4xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 backdrop-blur-xl sm:grid-cols-4"
-            style={{ animationDelay: '400ms' }}
+            className="animate-fade-up mt-9 grid max-w-4xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 backdrop-blur-xl sm:grid-cols-4"
+            style={{ animationDelay: '320ms' }}
           >
             {stats.map((s) => (
               <div key={s.label} className="flex flex-col-reverse bg-navy-950/70 px-5 py-4 transition hover:bg-navy-900/80">
-                <dt className="mt-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">{s.label}</dt>
-                <dd className="text-2xl font-extrabold text-white">{s.value}</dd>
+                <dt className="mt-1 text-xs text-slate-400">{s.label}</dt>
+                <dd className="font-display text-xl font-bold tracking-tight text-white">{s.value}</dd>
               </div>
             ))}
           </dl>
@@ -89,7 +74,7 @@ export function SectionHeading({ eyebrow, title, intro, dark = false, center = f
       <div className={center ? 'mx-auto max-w-3xl' : 'max-w-3xl'}>
         <span className={`eyebrow ${dark ? 'eyebrow-dark' : ''}`}>{eyebrow}</span>
         <h2
-          className={`mt-3 text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-4xl lg:text-[2.6rem] ${
+          className={`mt-3 text-[1.75rem] font-extrabold leading-[1.18] tracking-tight sm:text-[2rem] lg:text-[2.375rem] ${
             dark ? 'text-white' : 'text-navy-900'
           }`}
         >
@@ -114,10 +99,10 @@ export function CtaBand({
   const { openRfq, settings } = useSite();
   const email = settings?.contacts?.email;
   return (
-    <section className="bg-white py-16 sm:py-20">
+    <section className="bg-page py-16 sm:py-20">
       <div className={CONTAINER}>
         <Reveal variant="zoom">
-          <div className="relative isolate overflow-hidden rounded-[2.25rem] bg-navy-950 px-6 py-14 text-white shadow-lift sm:px-12 lg:px-16 lg:py-16">
+          <div className="relative isolate overflow-hidden rounded-[calc(2.25rem*var(--radius-scale))] bg-navy-950 px-6 py-14 text-white shadow-lift sm:px-12 lg:px-16 lg:py-16">
             <div className="absolute inset-0 -z-10" aria-hidden="true">
               <img src="/images/cargo-logistics.jpg" alt="" className="h-full w-full object-cover opacity-25" loading="lazy" />
               <div className="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-950/90 to-royal-800/60" />
@@ -129,10 +114,10 @@ export function CtaBand({
             <div className="grid items-center gap-10 lg:grid-cols-12">
               <div className="lg:col-span-7">
                 <span className="eyebrow eyebrow-dark">Export desk</span>
-                <h2 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+                <h2 className="mt-4 text-[1.75rem] font-extrabold leading-[1.15] tracking-tight sm:text-[2.125rem] lg:text-[2.5rem]">
                   {title}
                 </h2>
-                <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">{text}</p>
+                <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">{text}</p>
               </div>
               <div className="flex flex-col gap-4 lg:col-span-5 lg:items-end">
                 <div className="flex flex-wrap gap-3 lg:justify-end">

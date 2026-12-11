@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowRight, Globe, Mail, Menu, Phone, Sprout, X } from 'lucide-react';
+import { ChevronDown, Globe, Mail, Menu, Phone, Sprout, X } from 'lucide-react';
 import { useI18n } from '../context/I18nContext.jsx';
 import { useSite } from '../context/SiteContext.jsx';
 import { useScrolled } from './Motion.jsx';
@@ -9,163 +9,187 @@ export default function Navbar() {
   const { lang, switchLang, t } = useI18n();
   const { settings, openRfq } = useSite();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const scrolled = useScrolled(24);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef(null);
+  const scrolled = useScrolled(16);
   const { pathname } = useLocation();
-  const progressRef = useRef(null);
 
-  // Every public page opens on a dark hero, so the bar is transparent until the user scrolls
-  // (or opens the mobile menu), then becomes a frosted white bar.
+  // Every public page opens on a dark hero: the bar is transparent with light text there,
+  // and becomes a plain white bar once the page scrolls (or the mobile menu opens).
   const solid = scrolled || mobileOpen;
-  // The home hero is light; inner pages open on a dark banner.
-  const lightHero = pathname === '/';
-  const onDark = !solid && !lightHero;
 
-  useEffect(() => setMobileOpen(false), [pathname]);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const p = max > 0 ? window.scrollY / max : 0;
-      if (progressRef.current) progressRef.current.style.transform = `scaleX(${p})`;
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!mobileOpen) return undefined;
-    const onKey = (e) => e.key === 'Escape' && setMobileOpen(false);
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [mobileOpen]);
-
-  const navItems = [
+  const primary = [
     { to: '/', label: t.nav.home },
+    { to: '/about', label: t.nav.about },
+    { to: '/products', label: t.nav.products },
     { to: '/services', label: t.nav.services },
     { to: '/projects', label: t.nav.projects },
-    { to: '/products', label: t.nav.products },
+    { to: '/contact', label: t.nav.contact },
+  ];
+  const more = [
     { to: '/quality', label: t.nav.quality },
-    { to: '/about', label: t.nav.about },
     { to: '/news', label: t.nav.news },
     { to: '/gallery', label: t.nav.gallery },
     { to: '/careers', label: t.nav.careers },
   ];
+  const moreActive = more.some((m) => pathname.startsWith(m.to));
+
+  useEffect(() => {
+    setMobileOpen(false);
+    setMoreOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen && !moreOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        setMoreOpen(false);
+      }
+    };
+    const onDown = (e) => {
+      if (moreOpen && moreRef.current && !moreRef.current.contains(e.target)) setMoreOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onDown);
+    };
+  }, [mobileOpen, moreOpen]);
 
   const brandName = (settings?.companyName || 'Kasha Trading').replace(/\s*\[Placeholder\]/i, '');
-  const parts = brandName.split(' ');
-  const firstWord = parts[0] || 'Kasha';
-  const restWords = parts.slice(1).join(' ') || 'Trading';
+  const [firstWord, ...rest] = brandName.split(' ');
+  const restWords = rest.join(' ');
   const contacts = settings?.contacts || {};
+
+  const linkClass = (isActive) =>
+    `relative whitespace-nowrap py-2 text-sm font-medium transition-colors ${
+      solid
+        ? isActive
+          ? 'text-navy-900'
+          : 'text-slate-600 hover:text-navy-900'
+        : isActive
+          ? 'text-white'
+          : 'text-white/75 hover:text-white'
+    }`;
+  const underline = (isActive) =>
+    `absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full transition-opacity ${
+      solid ? 'bg-royal-600' : 'bg-white'
+    } ${isActive ? 'opacity-100' : 'opacity-0'}`;
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${
-        solid
-          ? 'border-b border-slate-200/70 bg-white/85 shadow-[0_8px_30px_-12px_rgba(11,22,44,0.18)] backdrop-blur-xl'
-          : lightHero
-            ? 'border-b border-transparent bg-transparent'
-            : 'border-b border-white/10 bg-gradient-to-b from-navy-950/70 to-transparent'
+      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
+        solid ? 'border-b border-slate-200 bg-header/95 backdrop-blur-md' : 'border-b border-white/10 bg-transparent'
       }`}
     >
-      <div
-        className={`page-container flex items-center justify-between transition-all duration-500 ${
-          solid ? 'h-[68px]' : 'h-[76px] lg:h-[84px]'
-        }`}
-      >
+      <div className="page-container flex h-[72px] items-center justify-between gap-6">
         {/* Brand */}
-        <Link to="/" className="group flex items-center gap-3" aria-label={`${brandName} home`}>
+        <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label={`${brandName} home`}>
           {settings?.logoUrl ? (
-            <img src={settings.logoUrl} alt={brandName} className="h-10 w-10 rounded-xl object-contain" />
+            <img src={settings.logoUrl} alt={brandName} className="h-9 w-9 rounded-lg object-contain" />
           ) : (
-            <span className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-navy-800 to-navy-950 text-cyan-300 shadow-lg ring-1 ring-cyan-400/30 transition-transform duration-300 group-hover:rotate-[-6deg] group-hover:scale-105">
+            <span
+              className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+                solid ? 'bg-navy-900 text-cyan-300' : 'bg-white/10 text-white ring-1 ring-white/25'
+              }`}
+            >
               <Sprout className="h-5 w-5" />
-              <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-leaf-400 ring-2 ring-navy-950" />
             </span>
           )}
-          <span className="leading-none">
-            <span
-              className={`block text-lg font-extrabold tracking-tight transition-colors ${
-                onDark ? 'text-white' : 'text-navy-900'
-              }`}
-            >
-              {firstWord} <span className={onDark ? 'text-cyan-300' : 'text-royal-600'}>{restWords}</span>
-            </span>
-            <span
-              className={`mt-1 block text-[9px] font-bold uppercase tracking-[0.22em] transition-colors ${
-                onDark ? 'text-white/55' : 'text-slate-400'
-              }`}
-            >
-              Fresh Produce · Ethiopia
-            </span>
+          <span
+            className={`font-display text-[17px] font-extrabold tracking-tight transition-colors ${
+              solid ? 'text-navy-900' : 'text-white'
+            }`}
+          >
+            {firstWord}
+            {restWords && <span className={`font-medium ${solid ? 'text-slate-500' : 'text-white/70'}`}> {restWords}</span>}
           </span>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
-              className={({ isActive }) =>
-                `relative rounded-full px-3 py-2 text-[13.5px] font-semibold transition-colors 2xl:px-4 ${
-                  !onDark
-                    ? isActive
-                      ? 'text-royal-700'
-                      : 'text-slate-600 hover:text-navy-900'
-                    : isActive
-                      ? 'text-white'
-                      : 'text-white/75 hover:text-white'
-                }`
-              }
-            >
+        {/* Desktop navigation */}
+        <nav className="hidden items-center gap-6 xl:flex 2xl:gap-8" aria-label="Main">
+          {primary.map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) => linkClass(isActive)}>
               {({ isActive }) => (
                 <>
                   {item.label}
-                  <span
-                    className={`absolute inset-x-3 -bottom-0.5 h-[2px] origin-center rounded-full bg-gradient-to-r from-royal-500 to-cyan-400 transition-transform duration-300 2xl:inset-x-4 ${
-                      isActive ? 'scale-x-100' : 'scale-x-0'
-                    }`}
-                  />
+                  <span className={underline(isActive)} />
                 </>
               )}
             </NavLink>
           ))}
+
+          <div
+            ref={moreRef}
+            className="relative"
+            onMouseEnter={() => setMoreOpen(true)}
+            onMouseLeave={() => setMoreOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setMoreOpen((v) => !v)}
+              aria-expanded={moreOpen}
+              aria-haspopup="true"
+              className={`${linkClass(moreActive)} inline-flex items-center gap-1`}
+            >
+              {t.nav.more || 'More'}
+              <ChevronDown className={`h-4 w-4 transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
+              <span className={underline(moreActive)} />
+            </button>
+            {moreOpen && (
+              <div className="absolute right-0 top-full pt-3">
+                <div className="animate-drawer-in w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lift">
+                  {more.map((item) => (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      className={({ isActive }) =>
+                        `block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                          isActive ? 'bg-slate-50 text-navy-900' : 'text-slate-600 hover:bg-slate-50 hover:text-navy-900'
+                        }`
+                      }
+                    >
+                      {item.label}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </nav>
 
-        {/* Actions */}
-        <div className="hidden items-center gap-3 xl:flex">
+        {/* Desktop actions */}
+        <div className="hidden shrink-0 items-center gap-5 xl:flex">
           <button
             type="button"
             onClick={() => switchLang(lang === 'en' ? 'am' : 'en')}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition ${
-              !onDark
-                ? 'border-slate-200 bg-white text-slate-700 hover:border-royal-200 hover:text-royal-600'
-                : 'border-white/20 bg-white/5 text-white backdrop-blur-md hover:border-cyan-300/60 hover:bg-white/10'
+            className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors ${
+              solid ? 'text-slate-600 hover:text-navy-900' : 'text-white/75 hover:text-white'
             }`}
-            title="Switch Language (English / Amharic)"
+            title={lang === 'en' ? 'Switch to Amharic' : 'Switch to English'}
           >
-            <Globe className={`h-3.5 w-3.5 ${onDark ? 'text-cyan-300' : 'text-royal-600'}`} />
-            {lang === 'en' ? 'EN / አማ' : 'አማ / EN'}
+            <Globe className="h-4 w-4" />
+            {lang === 'en' ? 'EN' : 'አማ'}
           </button>
-
-          <button type="button" onClick={() => openRfq()} className="btn-glow group px-5 py-2.5">
+          <button
+            type="button"
+            onClick={() => openRfq()}
+            className={`rounded-[var(--btn-radius)] px-5 py-2.5 text-sm font-semibold transition-colors ${
+              solid ? 'bg-navy-900 text-white hover:bg-navy-800' : 'bg-white text-navy-950 hover:bg-cyan-50'
+            }`}
+          >
             {t.nav.requestQuote}
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </button>
         </div>
 
-        {/* Mobile Menu Button */}
+        {/* Mobile toggle */}
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
-          className={`flex h-11 w-11 items-center justify-center rounded-xl transition xl:hidden ${
-            onDark ? 'border border-white/20 bg-white/5 text-white backdrop-blur-md' : 'text-navy-900 hover:bg-slate-100'
+          className={`flex h-10 w-10 items-center justify-center rounded-lg transition-colors xl:hidden ${
+            solid ? 'text-navy-900 hover:bg-slate-100' : 'text-white hover:bg-white/10'
           }`}
           aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={mobileOpen}
@@ -174,76 +198,64 @@ export default function Navbar() {
         </button>
       </div>
 
-      {/* Scroll progress */}
-      <span
-        ref={progressRef}
-        aria-hidden="true"
-        className={`absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-royal-600 via-cyan-400 to-leaf-400 transition-opacity duration-300 ${
-          scrolled ? 'opacity-100' : 'opacity-0'
-        }`}
-        style={{ transform: 'scaleX(0)' }}
-      />
-
-      {/* Mobile Drawer */}
+      {/* Mobile menu */}
       {mobileOpen && (
         <>
           <button
             type="button"
             aria-label="Close menu"
             onClick={() => setMobileOpen(false)}
-            className="fixed inset-0 top-[68px] -z-10 bg-navy-950/40 backdrop-blur-sm xl:hidden"
+            className="fixed inset-0 top-[72px] -z-10 bg-navy-950/40 xl:hidden"
           />
-          <div className="animate-drawer-in max-h-[calc(100svh-68px)] overflow-y-auto border-t border-slate-100 bg-white xl:hidden">
-            <nav className="page-container grid gap-1 py-5 sm:grid-cols-2" aria-label="Mobile">
-              {[...navItems, { to: '/contact', label: t.nav.contact }].map((item, i) => (
+          <div className="animate-drawer-in max-h-[calc(100svh-72px)] overflow-y-auto border-t border-slate-100 bg-header xl:hidden">
+            <nav className="page-container py-3" aria-label="Mobile">
+              {[...primary, ...more].map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   end={item.to === '/'}
-                  style={{ animationDelay: `${i * 30}ms` }}
                   className={({ isActive }) =>
-                    `animate-fade-up flex items-center justify-between rounded-2xl px-4 py-3 text-[15px] font-semibold transition ${
-                      isActive ? 'bg-royal-50 text-royal-700' : 'text-navy-900 hover:bg-slate-50'
+                    `flex items-center justify-between border-b border-slate-100 py-3.5 text-[15px] font-medium last:border-0 ${
+                      isActive ? 'text-royal-700' : 'text-navy-900'
                     }`
                   }
                 >
                   {item.label}
-                  <ArrowRight className="h-4 w-4 text-slate-300" />
                 </NavLink>
               ))}
             </nav>
             <div className="page-container border-t border-slate-100 pb-6 pt-5">
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    openRfq();
-                  }}
-                  className="btn-glow flex-1"
-                >
-                  {t.nav.requestQuote} <ArrowRight className="h-4 w-4" />
-                </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  openRfq();
+                }}
+                className="w-full rounded-[var(--btn-radius)] bg-navy-900 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-navy-800"
+              >
+                {t.nav.requestQuote}
+              </button>
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-500">
                 <button
                   type="button"
                   onClick={() => switchLang(lang === 'en' ? 'am' : 'en')}
-                  className="btn-outline flex-1"
+                  className="inline-flex items-center gap-2 font-medium text-navy-900"
                 >
                   <Globe className="h-4 w-4 text-royal-600" />
-                  {lang === 'en' ? 'Amharic (አማ)' : 'English (EN)'}
+                  {lang === 'en' ? 'አማርኛ' : 'English'}
                 </button>
-              </div>
-              <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-500">
-                {contacts.email && (
-                  <a href={`mailto:${contacts.email}`} className="inline-flex items-center gap-2 hover:text-royal-600">
-                    <Mail className="h-4 w-4 text-royal-600" /> {contacts.email}
-                  </a>
-                )}
-                {contacts.phone && (
-                  <span className="inline-flex items-center gap-2">
-                    <Phone className="h-4 w-4 text-royal-600" /> {contacts.phone}
-                  </span>
-                )}
+                <div className="flex flex-col gap-1.5 text-right">
+                  {contacts.email && (
+                    <a href={`mailto:${contacts.email}`} className="inline-flex items-center justify-end gap-2 hover:text-royal-600">
+                      <Mail className="h-4 w-4" /> {contacts.email}
+                    </a>
+                  )}
+                  {contacts.phone && (
+                    <span className="inline-flex items-center justify-end gap-2">
+                      <Phone className="h-4 w-4" /> {contacts.phone}
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
           </div>

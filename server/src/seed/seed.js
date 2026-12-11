@@ -310,22 +310,79 @@ async function seed() {
 
   // 6. News
   if ((await NewsPost.countDocuments()) === 0) {
+    const daysAgo = (n) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
+    const sampleNote =
+      '> Sample article. Replace it with confirmed company news from Admin → News.';
     await NewsPost.insertMany([
       {
         title: '2026 Hass Avocado Harvest Window Opens [Sample]',
         slug: '2026-hass-avocado-harvest',
-        category: 'Harvest Announcement',
-        excerpt: 'Early maturity testing confirms 23%+ dry matter across our partner highland orchards. Pre-season RFQ allocations are now open.',
-        body: 'Placeholder news article. Replace with confirmed harvest updates, export schedules, and company announcements from the Admin Dashboard.',
+        category: 'Harvest Updates',
+        excerpt:
+          'Early maturity testing confirms 23%+ dry matter across our partner highland orchards. Pre-season allocations are now open.',
+        body: [
+          sampleNote,
+          'Maturity testing across our partner orchards in the Sidama and Jimma highlands confirms the new Hass avocado season is ready to open.',
+          '## What buyers can expect',
+          '- Class I export fruit, sized 12 to 24 per 4 kg carton',
+          '- Weekly reefer programmes from the second half of the month',
+          '- Air freight available for urgent and sample orders',
+          '## Reserving volume',
+          'Contact our export desk with your destination port, preferred Incoterm and weekly volume to reserve an allocation for the season.',
+        ].join('\n\n'),
         imageUrl: '/images/product-avocado.jpg',
+        imageAlt: 'Export cartons of Hass avocados',
+        tags: ['Avocado', 'Harvest'],
+        featured: true,
+        publishedAt: daysAgo(3),
       },
       {
         title: 'Packhouse Cold-Room Calibration Completed [Sample]',
         slug: 'packhouse-cold-room-calibration',
-        category: 'Quality & Operations',
-        excerpt: 'Annual thermal mapping and pre-cooling calibration completed ahead of peak European & Gulf green bean demand.',
-        body: 'Placeholder news article. Update with verified operational milestones via Admin -> Content -> News.',
+        category: 'Operations',
+        excerpt:
+          'Annual thermal mapping and pre-cooling calibration completed ahead of peak European and Gulf green bean demand.',
+        body: [
+          sampleNote,
+          'Our Rift Valley packhouse has completed its annual thermal mapping and pre-cooling calibration.',
+          '## Why it matters',
+          'Consistent cold-room temperatures protect shelf life from the field to the aircraft, especially for fine green beans and herbs.',
+        ].join('\n\n'),
         imageUrl: '/images/packhouse-coldchain.jpg',
+        imageAlt: 'Packhouse team grading green beans',
+        tags: ['Cold chain', 'Quality'],
+        publishedAt: daysAgo(12),
+      },
+      {
+        title: 'Outgrower GAP Training Season Begins [Sample]',
+        slug: 'outgrower-gap-training-season',
+        category: 'Community',
+        excerpt: 'Field days on safe spraying, harvest hygiene and record keeping for our partner cooperatives.',
+        body: [
+          sampleNote,
+          'This season our agronomy team is running field days with partner cooperatives across the Central Rift Valley.',
+          '- Safe and recorded crop protection',
+          '- Harvest hygiene and field handling',
+          '- Traceability and record keeping',
+        ].join('\n\n'),
+        imageUrl: '/images/outgrower-farmers.jpg',
+        imageAlt: 'Farmers with an agronomist in the field',
+        tags: ['Outgrowers', 'Training'],
+        publishedAt: daysAgo(25),
+      },
+      {
+        title: 'Additional Weekly Air-Cargo Slot Secured [Sample]',
+        slug: 'additional-air-cargo-slot',
+        category: 'Logistics',
+        excerpt: 'An extra weekly chilled air-cargo allocation from Addis Ababa to the Gulf supports growing fresh produce volumes.',
+        body: [
+          sampleNote,
+          'We have secured an additional weekly chilled allocation from Bole cargo terminal to Gulf destinations.',
+        ].join('\n\n'),
+        imageUrl: '/images/cargo-logistics.jpg',
+        imageAlt: 'Export cargo ready for loading',
+        tags: ['Air freight', 'GCC'],
+        publishedAt: daysAgo(40),
       },
     ]);
   }

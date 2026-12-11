@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { I18nProvider } from './context/I18nContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
@@ -12,9 +13,13 @@ import ServicesPage from './pages/public/ServicesPage.jsx';
 import QualityPage from './pages/public/QualityPage.jsx';
 import CareersPage from './pages/public/CareersPage.jsx';
 import ContactPage from './pages/public/ContactPage.jsx';
-import { GalleryPage, LegalPage, NewsPage, ProjectsPage } from './pages/public/SecondaryPages.jsx';
-import AdminLoginPage from './pages/admin/AdminLoginPage.jsx';
-import AdminDashboard from './pages/admin/AdminDashboard.jsx';
+import { GalleryPage, LegalPage, ProjectsPage } from './pages/public/SecondaryPages.jsx';
+import NewsPage from './pages/public/NewsPage.jsx';
+import NewsArticlePage from './pages/public/NewsArticlePage.jsx';
+// The admin area is loaded on demand, so public visitors never download dashboard code.
+const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage.jsx'));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard.jsx'));
+const adminFallback = <div className="min-h-screen bg-slate-50" />;
 import { ScrollToTop } from './components/Motion.jsx';
 
 function PublicLayout() {
@@ -46,14 +51,15 @@ export default function App() {
                 <Route path="/quality" element={<QualityPage />} />
                 <Route path="/projects" element={<ProjectsPage />} />
                 <Route path="/news" element={<NewsPage />} />
+                <Route path="/news/:slug" element={<NewsArticlePage />} />
                 <Route path="/gallery" element={<GalleryPage />} />
                 <Route path="/careers" element={<CareersPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/legal" element={<LegalPage />} />
               </Route>
 
-              <Route path="/admin/login" element={<AdminLoginPage />} />
-              <Route path="/admin" element={<AdminDashboard />} />
+              <Route path="/admin/login" element={<Suspense fallback={adminFallback}><AdminLoginPage /></Suspense>} />
+              <Route path="/admin/:section?" element={<Suspense fallback={adminFallback}><AdminDashboard /></Suspense>} />
             </Routes>
           </BrowserRouter>
         </SiteProvider>

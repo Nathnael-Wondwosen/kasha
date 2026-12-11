@@ -71,7 +71,7 @@ export default function ProductsPage() {
   });
 
   return (
-    <div className="bg-white">
+    <div className="bg-page">
       <PageHero
         badge="Export Catalogue"
         title="Ethiopian fresh produce"
@@ -82,7 +82,6 @@ export default function ProductsPage() {
         stats={[
           { label: 'Product lines', value: String(products.length) },
           { label: 'Categories', value: String(CATEGORIES.length - 1) },
-          { label: 'Supply window', value: '12 months' },
           { label: 'Incoterms', value: 'FOB / CIF' },
         ]}
       />

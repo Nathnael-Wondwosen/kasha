@@ -1,10 +1,10 @@
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   ArrowUpRight,
   Award,
   Boxes,
-  CalendarDays,
   CheckCircle2,
   Images,
   MapPin,
@@ -25,12 +25,13 @@ import { CtaBand, SectionHeading } from '../../components/PageBlocks.jsx';
 import {
   AboutIntro,
   GlobalReach,
-  MarketMarquee,
   ServicesShowcase,
   WhoWeServe,
   WhyChooseUs,
 } from '../../components/HomeSections.jsx';
-import { formatDate } from './SecondaryPages.jsx';
+import NewsCard from '../../components/NewsCard.jsx';
+import { apiRequest } from '../../services/api.js';
+import { normalizePost } from '../../utils/news.js';
 import { FALLBACK_GALLERY, FALLBACK_POSTS } from '../../data/fallbackData.js';
 
 const SERVICE_ICONS = { export: Plane, import_sourcing: Boxes, wholesale: Store, production: Sprout };
@@ -45,6 +46,19 @@ export default function HomePage() {
   const { settings, featuredProducts, services, projects, openRfq } = useSite();
   const { t } = useI18n();
   const navigate = useNavigate();
+  const [latestNews, setLatestNews] = useState(() => FALLBACK_POSTS.slice(0, 3).map(normalizePost));
+
+  useEffect(() => {
+    let cancelled = false;
+    apiRequest('/api/public/news?limit=3')
+      .then((res) => {
+        if (!cancelled) setLatestNews((res.posts || []).map(normalizePost));
+      })
+      .catch(() => {}); // API unreachable: keep the bundled sample stories
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const hero = settings?.hero || {};
   const figures = settings?.keyFigures || [];
@@ -76,16 +90,13 @@ export default function HomePage() {
   };
 
   return (
-    <div className="bg-white">
+    <div className="bg-page">
       <HomeHero
         hero={hero}
         figures={figures}
-        products={featuredProducts || []}
         onQuote={() => openRfq()}
         onDownloadProfile={handleDownloadProfile}
       />
-
-      <MarketMarquee />
 
       <AboutIntro companyName={(settings?.companyName || 'Kasha Trading').replace(/\s*\[Placeholder\]/i, '')} />
 
@@ -135,7 +146,7 @@ export default function HomePage() {
                   <div className="bg-grid-pattern absolute inset-0 -z-10 opacity-60" />
                   <div>
                     <span className="eyebrow eyebrow-dark">Full catalogue</span>
-                    <h3 className="mt-4 text-2xl font-extrabold leading-tight sm:text-3xl">
+                    <h3 className="mt-4 text-2xl font-extrabold leading-tight">
                       Fruits, vegetables, coffee, pulses, herbs &amp; spices
                     </h3>
                     <p className="mt-3 text-sm leading-relaxed text-slate-300">
@@ -158,7 +169,7 @@ export default function HomePage() {
       </section>
 
       {/* EXPORT PROCESS TIMELINE */}
-      <section className="bg-white py-20 sm:py-24">
+      <section className="bg-page py-20 sm:py-24">
         <div className="page-container">
           <SectionHeading
             eyebrow={t.home.processBadge}
@@ -230,7 +241,7 @@ export default function HomePage() {
       </section>
 
       {/* FEATURED PROJECTS */}
-      <section className="bg-white py-20 sm:py-24">
+      <section className="bg-page py-20 sm:py-24">
         <div className="page-container">
           <SectionHeading eyebrow="Our work" title="Featured projects" action={viewAll('/projects', 'View all projects')} />
 
@@ -239,7 +250,7 @@ export default function HomePage() {
               <Reveal key={proj._id || proj.slug} delay={i * 110}>
                 <Link
                   to="/projects"
-                  className="group relative block aspect-[4/5] overflow-hidden rounded-[2rem] bg-navy-900 shadow-card transition-shadow duration-500 hover:shadow-lift"
+                  className="group relative block aspect-[4/5] overflow-hidden rounded-[calc(2rem*var(--radius-scale))] bg-navy-900 shadow-card transition-shadow duration-500 hover:shadow-lift"
                 >
                   <img
                     src={proj.imageUrl}
@@ -275,49 +286,24 @@ export default function HomePage() {
       <WhoWeServe onQuote={() => openRfq()} />
 
       {/* LATEST NEWS */}
-      <section className="bg-white py-20 sm:py-24">
+      {latestNews.length > 0 && (
+      <section className="bg-page py-20 sm:py-24">
         <div className="page-container">
           <SectionHeading
             eyebrow="News & harvest updates"
             title="Latest from the farm and port"
             action={viewAll('/news', 'All news')}
           />
-          <div className="mt-12 grid gap-7 md:grid-cols-3">
-            {FALLBACK_POSTS.slice(0, 3).map((post, i) => (
-              <Reveal key={post._id} delay={i * 110}>
-                <Link
-                  to="/news"
-                  className="group flex h-full flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-card transition-all duration-500 hover:-translate-y-1.5 hover:border-royal-200 hover:shadow-lift"
-                >
-                  <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
-                    <img
-                      src={post.imageUrl}
-                      alt={post.title}
-                      className="h-full w-full object-cover transition duration-[1.2s] group-hover:scale-110"
-                      loading="lazy"
-                    />
-                    <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-royal-700 backdrop-blur">
-                      {post.category}
-                    </span>
-                  </div>
-                  <div className="flex flex-1 flex-col p-6">
-                    <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-400">
-                      <CalendarDays className="h-3.5 w-3.5" /> {formatDate(post.date)}
-                    </span>
-                    <h3 className="mt-3 text-lg font-extrabold leading-snug text-navy-900 transition-colors group-hover:text-royal-700">
-                      {post.title}
-                    </h3>
-                    <p className="mt-2 line-clamp-2 flex-1 text-sm leading-relaxed text-slate-600">{post.excerpt}</p>
-                    <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-royal-600">
-                      Read update <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                    </span>
-                  </div>
-                </Link>
+          <div className="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-3">
+            {latestNews.map((post, i) => (
+              <Reveal key={post._id || post.slug} delay={i * 110}>
+                <NewsCard post={post} />
               </Reveal>
             ))}
           </div>
         </div>
       </section>
+      )}
 
       {/* GALLERY PREVIEW */}
       <section className="bg-slate-50/70 py-20 sm:py-24">

@@ -22,12 +22,12 @@ const BUYER_LINKS = [
 function FooterLinks({ title, links, extra }) {
   return (
     <div>
-      <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">{title}</h4>
+      <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-footer-accent">{title}</h4>
       <ul className="mt-5 space-y-3 text-sm">
         {links.map((l) => (
           <li key={l.to}>
-            <Link to={l.to} className="group inline-flex items-center text-slate-400 transition hover:text-white">
-              <span className="mr-0 h-px w-0 bg-cyan-300 transition-all duration-300 group-hover:mr-2 group-hover:w-3" />
+            <Link to={l.to} className="group inline-flex items-center text-footer-muted transition hover:text-footer-heading">
+              <span className="mr-0 h-px w-0 bg-footer-accent transition-all duration-300 group-hover:mr-2 group-hover:w-3" />
               {l.label}
             </Link>
           </li>
@@ -45,7 +45,7 @@ export default function Footer() {
   const brandName = companyName.replace(/\s*\[Placeholder\]/i, '');
 
   return (
-    <footer className="relative isolate overflow-hidden bg-navy-950 text-slate-300">
+    <footer className="relative isolate overflow-hidden site-footer bg-footer text-footer-text">
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent" />
       <div className="bg-grid-pattern absolute inset-0 -z-10 opacity-40 [mask-image:linear-gradient(to_bottom,black,transparent_70%)]" />
       <div className="absolute -left-32 -top-32 -z-10 h-96 w-96 rounded-full bg-royal-600/15 blur-[120px]" />
@@ -55,12 +55,12 @@ export default function Footer() {
           {/* Brand */}
           <div className="space-y-6 lg:col-span-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-navy-800 to-navy-900 text-cyan-300 ring-1 ring-cyan-400/30">
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-navy-800 to-navy-900 text-footer-accent ring-1 ring-cyan-400/30">
                 <Sprout className="h-5 w-5" />
               </span>
-              <span className="text-xl font-extrabold tracking-tight text-white">{brandName}</span>
+              <span className="font-display text-xl font-extrabold tracking-tight text-footer-heading">{brandName}</span>
             </div>
-            <p className="max-w-sm text-sm leading-relaxed text-slate-400">
+            <p className="max-w-sm text-sm leading-relaxed text-footer-muted">
               {settings?.tagline || 'Ethiopian Fresh Produce & Agricultural Exports.'} Sourced at the farm gate, graded
               in our packhouse and shipped cold to buyers worldwide.
             </p>
@@ -79,7 +79,7 @@ export default function Footer() {
               links={BUYER_LINKS}
               extra={
                 <li>
-                  <Link to="/admin" className="font-semibold text-royal-400 transition hover:text-royal-300">
+                  <Link to="/admin" className="font-semibold text-footer-accent transition hover:opacity-80">
                     Staff Admin Portal →
                   </Link>
                 </li>
@@ -89,7 +89,7 @@ export default function Footer() {
 
           {/* Contact */}
           <div className="lg:col-span-4">
-            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-cyan-300">Export Desk</h4>
+            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-footer-accent">Export Desk</h4>
             <ul className="mt-5 grid gap-3 text-sm">
               {[
                 { icon: MapPin, text: contacts.address || 'Addis Ababa, Ethiopia [Placeholder]' },
@@ -107,10 +107,10 @@ export default function Footer() {
               ].map(({ icon: Icon, text, href }) => {
                 const inner = (
                   <>
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-cyan-300 ring-1 ring-white/10 transition group-hover:bg-cyan-400/15">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-footer-heading/5 text-footer-accent ring-1 ring-footer-heading/10 transition group-hover:bg-cyan-400/15">
                       <Icon className="h-4 w-4" />
                     </span>
-                    <span className="pt-2 text-slate-400 transition group-hover:text-white">{text}</span>
+                    <span className="pt-2 text-footer-muted transition group-hover:text-footer-heading">{text}</span>
                   </>
                 );
                 return (
@@ -129,7 +129,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-slate-500 sm:flex-row">
+        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-footer-heading/10 pt-8 text-xs text-footer-muted sm:flex-row">
           <p>
             © {new Date().getFullYear()} {companyName}. All rights reserved.
           </p>
@@ -137,7 +137,7 @@ export default function Footer() {
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="group inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 font-semibold text-slate-300 transition hover:border-cyan-300/50 hover:text-white"
+            className="group inline-flex items-center gap-2 rounded-full border border-footer-heading/15 px-4 py-2 font-semibold text-footer-text transition hover:border-cyan-300/50 hover:text-footer-heading"
           >
             Back to top <ArrowUp className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5" />
           </button>

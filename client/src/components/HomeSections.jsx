@@ -22,53 +22,6 @@ import { Reveal } from './Motion.jsx';
 import { SectionHeading } from './PageBlocks.jsx';
 
 /* ------------------------------------------------------------------ */
-/* Marquee: destination markets & produce                              */
-/* ------------------------------------------------------------------ */
-
-const MARQUEE_ITEMS = [
-  'United Arab Emirates',
-  'Saudi Arabia',
-  'Netherlands',
-  'Germany',
-  'United Kingdom',
-  'Qatar',
-  'Djibouti',
-  'Belgium',
-  'China',
-  'Kuwait',
-  'Japan',
-  'Oman',
-];
-
-export function MarketMarquee() {
-  const row = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
-  return (
-    <section className="relative border-b border-slate-100 bg-white py-7" aria-label="Destination markets">
-      <div className="page-container flex flex-col items-center gap-5 lg:flex-row lg:gap-10">
-        <p className="shrink-0 text-center text-xs font-bold uppercase tracking-[0.2em] text-slate-400 lg:text-left">
-          Supplying buyers across
-          <span className="block text-navy-900">GCC · Europe · Asia · Africa</span>
-        </p>
-        <div className="mask-fade-x relative w-full overflow-hidden">
-          <ul className="animate-marquee pause-on-hover flex w-max items-center gap-10">
-            {row.map((name, i) => (
-              <li
-                key={`${name}-${i}`}
-                aria-hidden={i >= MARQUEE_ITEMS.length}
-                className="flex shrink-0 items-center gap-10 whitespace-nowrap text-lg font-extrabold tracking-tight text-slate-300 transition-colors hover:text-navy-900"
-              >
-                {name}
-                <Globe2 className="h-4 w-4 text-royal-300" />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* Who we are                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -86,7 +39,7 @@ export function AboutIntro({ companyName }) {
       <div className="page-container relative grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
         <Reveal variant="left" className="relative">
           <div className="grid grid-cols-5 gap-4">
-            <div className="group col-span-3 overflow-hidden rounded-[2rem] shadow-lift">
+            <div className="group col-span-3 overflow-hidden rounded-[calc(2rem*var(--radius-scale))] shadow-lift">
               <img
                 src="/images/outgrower-farmers.jpg"
                 alt="Farmers with an agronomist in the field"
@@ -95,7 +48,7 @@ export function AboutIntro({ companyName }) {
               />
             </div>
             <div className="col-span-2 grid gap-4 pt-10">
-              <div className="group overflow-hidden rounded-[2rem] shadow-card">
+              <div className="group overflow-hidden rounded-[calc(2rem*var(--radius-scale))] shadow-card">
                 <img
                   src="/images/packhouse-coldchain.jpg"
                   alt="Export packhouse grading line"
@@ -103,7 +56,7 @@ export function AboutIntro({ companyName }) {
                   loading="lazy"
                 />
               </div>
-              <div className="group overflow-hidden rounded-[2rem] shadow-card">
+              <div className="group overflow-hidden rounded-[calc(2rem*var(--radius-scale))] shadow-card">
                 <img
                   src="/images/cargo-logistics.jpg"
                   alt="Export cargo ready for loading"
@@ -130,7 +83,7 @@ export function AboutIntro({ companyName }) {
 
         <Reveal variant="right" delay={120}>
           <span className="eyebrow">Who we are</span>
-          <h2 className="mt-3 text-3xl font-extrabold leading-[1.12] tracking-tight text-navy-900 sm:text-4xl lg:text-[2.75rem]">
+          <h2 className="mt-3 text-[1.75rem] font-extrabold leading-[1.18] tracking-tight sm:text-[2rem] lg:text-[2.375rem] text-navy-900">
             Ethiopian produce, delivered to <span className="text-gradient-royal">international standards</span>
           </h2>
           <p className="mt-6 text-base leading-relaxed text-slate-600 sm:text-[17px]">
@@ -252,7 +205,7 @@ const REASONS = [
 
 export function WhyChooseUs() {
   return (
-    <section className="bg-white py-20 sm:py-24 lg:py-28">
+    <section className="bg-page py-20 sm:py-24 lg:py-28">
       <div className="page-container grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-4">
           <div className="lg:sticky lg:top-28">
@@ -319,7 +272,7 @@ const ROUTES = [
 
 export function GlobalReach() {
   return (
-    <section className="relative overflow-hidden bg-white py-20 sm:py-24 lg:py-28">
+    <section className="relative overflow-hidden bg-page py-20 sm:py-24 lg:py-28">
       <div className="page-container grid gap-12 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <SectionHeading
@@ -346,7 +299,7 @@ export function GlobalReach() {
         </div>
 
         <Reveal variant="zoom" delay={100} className="lg:col-span-7">
-          <div className="relative isolate h-full overflow-hidden rounded-[2.25rem] bg-navy-950 p-7 text-white shadow-lift sm:p-10">
+          <div className="relative isolate h-full overflow-hidden rounded-[calc(2.25rem*var(--radius-scale))] bg-navy-950 p-7 text-white shadow-lift sm:p-10">
             <div className="bg-grid-pattern absolute inset-0 -z-10 opacity-70" />
             <div className="absolute -right-20 -top-20 -z-10 h-80 w-80 rounded-full bg-royal-600/30 blur-[100px]" />
             <div className="absolute -bottom-24 -left-10 -z-10 h-72 w-72 rounded-full bg-cyan-400/15 blur-[100px]" />
@@ -360,8 +313,8 @@ export function GlobalReach() {
               <svg viewBox="0 0 100 50" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
                 <defs>
                   <linearGradient id="arc" x1="0" x2="1">
-                    <stop offset="0%" stopColor="#A3E635" />
-                    <stop offset="100%" stopColor="#38BDF8" />
+                    <stop offset="0%" style={{ stopColor: 'rgb(var(--leaf-400))' }} />
+                    <stop offset="100%" style={{ stopColor: 'rgb(var(--cyan-400))' }} />
                   </linearGradient>
                 </defs>
                 {MARKETS.map((m) => {
