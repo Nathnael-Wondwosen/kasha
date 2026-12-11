@@ -15,6 +15,7 @@ export const THEME_OPTIONS = {
   buttonShape: ['pill', 'rounded', 'square'],
   cornerStyle: ['rounded', 'soft', 'sharp'],
   neutral: ['slate', 'gray', 'stone', 'zinc'],
+  heroStyle: ['slideshow', 'split'],
 };
 /** Site colour roles an admin may override (empty or missing = derived automatically from the brand colours). */
 export const COLOR_TOKENS = [

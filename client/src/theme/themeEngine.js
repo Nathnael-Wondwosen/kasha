@@ -198,6 +198,7 @@ export function sanitizeTheme(input) {
     buttonShape: pick(OPTIONS.buttonShape, t.buttonShape, DEFAULT_THEME.buttonShape),
     cornerStyle: pick(OPTIONS.cornerStyle, t.cornerStyle, DEFAULT_THEME.cornerStyle),
     neutral: pick(OPTIONS.neutral, t.neutral, DEFAULT_THEME.neutral),
+    heroStyle: pick(OPTIONS.heroStyle, t.heroStyle, DEFAULT_THEME.heroStyle),
     colors: Object.fromEntries(
       COLOR_TOKENS.filter((k) => typeof t.colors?.[k] === 'string' && HEX.test(t.colors[k])).map((k) => [k, t.colors[k].toUpperCase()]),
     ),
@@ -257,6 +258,15 @@ export function themeWarnings(input) {
 
 let previewing = false;
 
+/* The theme currently on the page, for components whose layout depends on it (see useAppliedTheme). */
+let current = sanitizeTheme(null);
+const listeners = new Set();
+export const getAppliedTheme = () => current;
+export function subscribeTheme(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
 /** Apply a theme to the page. `persist` caches it so the next visit paints in the right colours immediately. */
 export function applyTheme(theme, { persist = false, force = false } = {}) {
   if (previewing && !force) return; // the admin live preview owns the theme inside its iframe
@@ -265,6 +275,10 @@ export function applyTheme(theme, { persist = false, force = false } = {}) {
   const vars = buildThemeVars(clean);
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
   ensureFonts([clean.headingFont, clean.bodyFont]);
+  if (JSON.stringify(clean) !== JSON.stringify(current)) {
+    current = clean;
+    listeners.forEach((fn) => fn());
+  }
   if (persist) {
     try {
       localStorage.setItem(CACHE_KEY, JSON.stringify(clean));

@@ -57,6 +57,7 @@ const siteSettingsSchema = new mongoose.Schema(
       buttonShape: { type: String, default: 'pill' },
       cornerStyle: { type: String, default: 'rounded' },
       neutral: { type: String, default: 'slate' },
+      heroStyle: { type: String, default: 'slideshow' },
       // Per-role colour overrides (token → hex); roles not listed are derived from the brand colours.
       colors: { type: mongoose.Schema.Types.Mixed, default: () => ({}) },
     },

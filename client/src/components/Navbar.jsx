@@ -4,6 +4,7 @@ import { ChevronDown, Globe, Mail, Menu, Phone, Sprout, X } from 'lucide-react';
 import { useI18n } from '../context/I18nContext.jsx';
 import { useSite } from '../context/SiteContext.jsx';
 import { useScrolled } from './Motion.jsx';
+import { useAppliedTheme } from '../theme/useAppliedTheme.js';
 
 export default function Navbar() {
   const { lang, switchLang, t } = useI18n();
@@ -13,10 +14,13 @@ export default function Navbar() {
   const moreRef = useRef(null);
   const scrolled = useScrolled(16);
   const { pathname } = useLocation();
+  const { heroStyle } = useAppliedTheme();
 
   // Every public page opens on a dark hero: the bar is transparent with light text there,
   // and becomes a plain white bar once the page scrolls (or the mobile menu opens).
-  const solid = scrolled || mobileOpen;
+  // The "split" homepage hero is light, so the bar starts solid there.
+  const lightHero = pathname === '/' && heroStyle === 'split';
+  const solid = scrolled || mobileOpen || lightHero;
 
   const primary = [
     { to: '/', label: t.nav.home },

@@ -130,12 +130,6 @@ export default function AdminLoginPage() {
             </button>
           </form>
 
-          {DEV && (
-            <div className="mt-6 rounded-lg border border-dashed border-slate-200 bg-slate-50 p-3 text-xs text-slate-500">
-              <span className="font-semibold text-slate-700">Local development:</span> seeded accounts use the passwords from <code className="font-mono">server/src/seed/seed.js</code>.
-            </div>
-          )}
-
           <Link to="/" className="mt-10 inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-navy-900">
             <ArrowLeft className="h-4 w-4" /> Back to the website
           </Link>

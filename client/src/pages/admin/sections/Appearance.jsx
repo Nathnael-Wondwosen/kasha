@@ -257,6 +257,73 @@ function SiteColors({ draft, set }) {
   );
 }
 
+/** Small drawings of each homepage hero layout, coloured with the draft theme. */
+function HeroThumb({ style, c, theme }) {
+  if (style === 'split') {
+    return (
+      <div className="grid h-full grid-cols-2 items-center gap-2 p-2.5" style={{ background: c.page }}>
+        <div className="space-y-1.5">
+          <div className="h-1.5 w-8 rounded-full" style={{ background: c.link, opacity: 0.35 }} />
+          <div className="h-2 w-full rounded-sm" style={{ background: c.heading }} />
+          <div className="h-2 w-3/4 rounded-sm" style={{ background: c.link }} />
+          <div className="h-1 w-full rounded-full" style={{ background: c.muted, opacity: 0.4 }} />
+          <div className="flex gap-1 pt-0.5"><div className="h-2.5 w-7 rounded-full" style={{ background: c.button }} /><div className="h-2.5 w-6 rounded-full" style={{ border: `1px solid ${c.border}`, background: c.button2 }} /></div>
+        </div>
+        <div className="relative h-[85%] overflow-hidden rounded-md bg-cover bg-center" style={{ backgroundImage: 'url(/images/hero-farm.jpg)' }}>
+          <div className="absolute left-1 top-1 h-3 w-8 rounded-sm" style={{ background: theme.dark, opacity: 0.85 }} />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="relative h-full bg-cover bg-center" style={{ backgroundImage: 'url(/images/hero-farm.jpg)' }}>
+      <div className="absolute inset-0" style={{ background: `linear-gradient(90deg, ${theme.dark}EE, ${theme.dark}66)` }} />
+      <div className="relative space-y-1.5 p-2.5 pt-4">
+        <div className="h-2 w-2/3 rounded-sm" style={{ background: c.onDark }} />
+        <div className="h-2 w-1/2 rounded-sm" style={{ background: theme.accent }} />
+        <div className="h-1 w-3/4 rounded-full" style={{ background: c.onDark, opacity: 0.4 }} />
+        <div className="flex gap-1 pt-0.5"><div className="h-2.5 w-7 rounded-full" style={{ background: c.buttonDark }} /><div className="h-2.5 w-6 rounded-full border border-white/50" /></div>
+      </div>
+      <div className="absolute inset-x-0 bottom-0 flex gap-1 border-t border-white/20 px-2.5 py-1.5">
+        {[0, 1, 2].map((i) => <div key={i} className="h-0.5 flex-1 rounded-full" style={{ background: i === 0 ? theme.accent : 'rgba(255,255,255,0.3)' }} />)}
+      </div>
+    </div>
+  );
+}
+
+function HeroLayout({ draft, set }) {
+  const c = useMemo(() => resolveColors(draft), [draft]);
+  return (
+    <Card>
+      <CardHeader title="Homepage hero" description="The first thing visitors see. The text comes from Settings → Hero." />
+      <div className="grid grid-cols-2 gap-3 p-4">
+        {OPTIONS.heroStyle.map((o) => {
+          const active = draft.heroStyle === o.value;
+          return (
+            <button
+              key={o.value}
+              type="button"
+              onClick={() => set({ heroStyle: o.value, preset: draft.preset })}
+              aria-pressed={active}
+              className={cx('overflow-hidden rounded-lg border text-left transition', active ? 'border-royal-500 ring-1 ring-royal-500' : 'border-slate-200 hover:border-slate-300')}
+            >
+              <div className="h-24 overflow-hidden border-b border-slate-100" aria-hidden="true">
+                <HeroThumb style={o.value} c={c} theme={draft} />
+              </div>
+              <div className="px-3 py-2.5">
+                <div className="flex items-center gap-1 text-[13px] font-semibold text-navy-900">
+                  {o.label} {active && <Check className="h-3.5 w-3.5 text-royal-600" />}
+                </div>
+                <div className="mt-0.5 text-[11px] leading-snug text-slate-500">{o.note}</div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </Card>
+  );
+}
+
 function OptionRow({ label, hint, children }) {
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -354,7 +421,8 @@ export default function Appearance({ notify, refreshBootstrap }) {
 
   const dirty = !same(draft, saved);
   const set = (patch) => setDraft((d) => ({ ...d, ...patch, preset: patch.preset || 'custom' }));
-  const applyPreset = (p) => setDraft({ ...sanitizeTheme(p.theme), preset: p.id });
+  // Presets change colours, fonts and shape, but keep the chosen homepage layout.
+  const applyPreset = (p) => setDraft((d) => ({ ...sanitizeTheme(p.theme), heroStyle: d.heroStyle, preset: p.id }));
 
   const publish = async () => {
     if (warnings.length) {
@@ -381,7 +449,7 @@ export default function Appearance({ notify, refreshBootstrap }) {
 
   return (
     <div className="pb-20">
-      <PageHeader title="Appearance" description="Colours, fonts and shape for the whole website. Preview changes live, then publish." />
+      <PageHeader title="Appearance" description="Colours, fonts, shape and homepage layout for the whole website. Preview changes live, then publish." />
 
       <div className="grid gap-6 xl:grid-cols-[minmax(380px,460px)_minmax(0,1fr)]">
         <div className="space-y-6">
@@ -441,6 +509,8 @@ export default function Appearance({ notify, refreshBootstrap }) {
           </Card>
 
           <SiteColors draft={draft} set={set} />
+
+          <HeroLayout draft={draft} set={set} />
 
           <Card>
             <CardHeader title="Typography" description="Self-hosted fonts. Visitors download only the two the theme uses." />

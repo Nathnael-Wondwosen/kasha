@@ -58,6 +58,11 @@ export const OPTIONS = {
     { value: 'soft', label: 'Soft', scale: '0.6' },
     { value: 'sharp', label: 'Sharp', scale: '0.28' },
   ],
+  /* Homepage hero layout. */
+  heroStyle: [
+    { value: 'slideshow', label: 'Cinematic slideshow', note: 'Full-screen photos telling the farm-to-port story' },
+    { value: 'split', label: 'Split with image card', note: 'Light layout: message on the left, photo card on the right' },
+  ],
   /* Grey family used for body text, borders and soft backgrounds. */
   neutral: [
     { value: 'slate', label: 'Cool', swatch: '#64748B' },
@@ -124,6 +129,7 @@ export const DEFAULT_THEME = {
   buttonShape: 'pill',
   cornerStyle: 'rounded',
   neutral: 'slate',
+  heroStyle: 'slideshow',
   colors: {},
 };
 

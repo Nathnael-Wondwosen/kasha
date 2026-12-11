@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ClipboardCheck, Download, Pause, Play, Ship, Sprout, ThermometerSnowflake } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, Download, MapPin, Pause, Play, Ship, Sprout, ThermometerSnowflake } from 'lucide-react';
 import { useI18n } from '../../context/I18nContext.jsx';
 import { CountUp } from '../Motion.jsx';
 import { verifiedFigures } from '../../utils/figures.js';
+import { useAppliedTheme } from '../../theme/useAppliedTheme.js';
 
 const SLIDE_MS = 7000;
 
@@ -66,7 +67,84 @@ function buildSlides(hero) {
   ];
 }
 
-export default function HomeHero({ hero = {}, figures = [], onQuote, onDownloadProfile }) {
+/** Admin → Appearance → Homepage hero picks the layout; both share the facts band underneath. */
+export default function HomeHero(props) {
+  const { heroStyle } = useAppliedTheme();
+  const verified = verifiedFigures(props.figures || []);
+  return (
+    <>
+      {heroStyle === 'split' ? <SplitHero {...props} verified={verified} /> : <SlideshowHero {...props} />}
+      <FactsBand verified={verified} />
+    </>
+  );
+}
+
+/** Light layout: message on the left, framed photo card on the right. */
+function SplitHero({ hero = {}, verified, onQuote, onDownloadProfile }) {
+  const { t } = useI18n();
+  const slide = buildSlides(hero)[0];
+  const lead = verified[0];
+  return (
+    <section className="relative isolate overflow-hidden bg-page pb-16 pt-28 sm:pt-32 lg:pb-24 lg:pt-36">
+      <div className="bg-dot-pattern absolute inset-y-0 right-0 -z-10 hidden w-1/2 opacity-60 [mask-image:linear-gradient(to_left,black,transparent)] lg:block" aria-hidden="true" />
+      <div className="page-container grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-6">
+          <span className="pill-badge animate-fade-up">{slide.eyebrow}</span>
+          <h1
+            className="animate-fade-up mt-6 font-display text-[2.25rem] font-extrabold leading-[1.08] tracking-tight text-navy-900 sm:text-5xl lg:text-[3.25rem] xl:text-[3.5rem]"
+            style={{ animationDelay: '80ms' }}
+          >
+            {slide.headline} <span className="text-royal-600">{slide.accent}</span>
+          </h1>
+          <p className="animate-fade-up mt-6 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg" style={{ animationDelay: '160ms' }}>
+            {slide.text}
+          </p>
+          <div className="animate-fade-up mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: '240ms' }}>
+            <button type="button" onClick={() => onQuote?.()} className="btn-primary group w-full px-7 py-3.5 sm:w-auto">
+              {t.nav.requestQuote}
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </button>
+            <Link to="/products" className="btn-outline w-full px-7 py-3.5 sm:w-auto">
+              Explore Our Produce
+            </Link>
+            <button type="button" onClick={onDownloadProfile} className="link-arrow px-2 py-2">
+              <Download className="h-4 w-4" />
+              {t.home.downloadProfile}
+            </button>
+          </div>
+        </div>
+
+        <div className="animate-fade-up lg:col-span-6" style={{ animationDelay: '120ms' }}>
+          <div className="relative overflow-hidden rounded-[calc(2rem*var(--radius-scale))] bg-navy-900 shadow-lift ring-1 ring-navy-800">
+            <img src={slide.image} alt="Ethiopian farmland" fetchpriority="high" className="aspect-[4/3] w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/10 to-transparent" />
+
+            {/* Verified figure when one exists; otherwise a plain description, never an invented number. */}
+            <div className="absolute left-5 top-5 rounded-2xl border border-white/15 bg-navy-950/70 px-5 py-4 text-white shadow-lg backdrop-blur-md sm:left-6 sm:top-6">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">{lead ? clean(lead.label) : 'Farm to port'}</div>
+              <div className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">{lead ? lead.value : 'Source · Pack · Ship'}</div>
+            </div>
+
+            <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4 text-white sm:inset-x-6 sm:bottom-6">
+              <div>
+                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-300">
+                  <MapPin className="h-3.5 w-3.5" /> Highland & Rift Valley growers
+                </div>
+                <div className="mt-1 text-sm font-medium text-white/90">Air via Addis Ababa · Sea via Djibouti</div>
+              </div>
+              <span className="hidden shrink-0 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold backdrop-blur-sm sm:inline-block">
+                FOB · CFR · CIF
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Full-screen photos telling the farm-to-port story, one chapter per slide. */
+function SlideshowHero({ hero = {}, onQuote, onDownloadProfile }) {
   const { t } = useI18n();
   const reduced = useReducedMotion();
   const slides = buildSlides(hero);
@@ -75,10 +153,7 @@ export default function HomeHero({ hero = {}, figures = [], onQuote, onDownloadP
   const autoplay = !reduced && !paused;
   const slide = slides[active];
 
-  const verified = verifiedFigures(figures);
-
   return (
-    <>
       <section
         className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-navy-950 text-white"
         aria-roledescription="carousel"
@@ -134,14 +209,14 @@ export default function HomeHero({ hero = {}, figures = [], onQuote, onDownloadP
             <button
               type="button"
               onClick={() => onQuote?.()}
-              className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-white px-8 py-4 text-sm font-bold text-navy-950 shadow-lg transition hover:-translate-y-0.5 hover:bg-cyan-50 sm:w-auto"
+              className="btn-glow group w-full px-8 py-4 shadow-lg sm:w-auto"
             >
               {t.nav.requestQuote}
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </button>
             <Link
               to="/products"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/40 px-8 py-4 text-sm font-bold text-white transition hover:border-white hover:bg-white/10 sm:w-auto"
+              className="btn-glass w-full px-8 py-4 sm:w-auto"
             >
               Explore Our Produce
             </Link>
@@ -219,8 +294,12 @@ export default function HomeHero({ hero = {}, figures = [], onQuote, onDownloadP
           </div>
         </div>
       </section>
+  );
+}
 
-      {/* ---------- Key figures (verified only) or capabilities ---------- */}
+/** Key figures (verified only) or, until there are any, what the company does. */
+function FactsBand({ verified }) {
+  return (
       <section className="border-b border-slate-100 bg-page" aria-label={verified.length ? 'Key figures' : 'What we do'}>
         <div className="page-container py-10 sm:py-12">
           {verified.length > 0 ? (
@@ -251,6 +330,5 @@ export default function HomeHero({ hero = {}, figures = [], onQuote, onDownloadP
           )}
         </div>
       </section>
-    </>
   );
 }
