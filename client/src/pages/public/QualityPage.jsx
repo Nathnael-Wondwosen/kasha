@@ -64,7 +64,7 @@ export default function QualityPage() {
   const certifications = settings?.certifications || [];
 
   return (
-    <div className="bg-white">
+    <div className="bg-page">
       <PageHero
         badge="Quality & Cold Chain"
         title="Farm-to-port food safety"
@@ -72,12 +72,6 @@ export default function QualityPage() {
         crumb="Quality"
         subtitle="Strict post-harvest handling and compliance workflows built for international retail and wholesale buyers."
         image="/images/packhouse-coldchain.jpg"
-        stats={[
-          { label: 'Field to cold room', value: '< 2 h' },
-          { label: 'Cold-chain range', value: '2 – 15 °C' },
-          { label: 'Lots traced', value: '100%' },
-          { label: 'Compliance [Sample]', value: '99.2%' },
-        ]}
       />
 
       {/* Pillars */}
@@ -111,7 +105,7 @@ export default function QualityPage() {
               <img
                 src="/images/packhouse-coldchain.jpg"
                 alt="Temperature-controlled export packhouse"
-                className="mt-8 aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card"
+                className="mt-8 aspect-[4/3] w-full rounded-[calc(2rem*var(--radius-scale))] object-cover shadow-card"
               />
             </div>
             <ol className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
@@ -168,7 +162,7 @@ export default function QualityPage() {
       {/* Lab checks + traceability */}
       <section className="bg-slate-50/70 py-20">
         <div className={`${CONTAINER} grid gap-8 lg:grid-cols-2`}>
-          <div className="rounded-[2rem] border border-slate-200/80 bg-white p-8 shadow-card sm:p-10">
+          <div className="rounded-[calc(2rem*var(--radius-scale))] border border-slate-200/80 bg-white p-8 shadow-card sm:p-10">
             <FlaskConical className="h-8 w-8 text-royal-600" />
             <h2 className="mt-5 text-2xl font-extrabold text-navy-900">Testing & inspection</h2>
             <ul className="mt-6 space-y-3">
@@ -180,7 +174,7 @@ export default function QualityPage() {
               ))}
             </ul>
           </div>
-          <div className="rounded-[2rem] bg-navy-900 p-8 text-white sm:p-10">
+          <div className="rounded-[calc(2rem*var(--radius-scale))] bg-navy-900 p-8 text-white sm:p-10">
             <QrCode className="h-8 w-8 text-cyan-400" />
             <h2 className="mt-5 text-2xl font-extrabold">How lot traceability works</h2>
             <p className="mt-3 text-sm leading-relaxed text-slate-300">

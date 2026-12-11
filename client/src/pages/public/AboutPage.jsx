@@ -14,6 +14,7 @@ import {
   ThermometerSnowflake,
   Users,
 } from 'lucide-react';
+import { verifiedFigures } from '../../utils/figures.js';
 import { useSite } from '../../context/SiteContext.jsx';
 import { CONTAINER, CtaBand, PageHero, SectionHeading } from '../../components/PageBlocks.jsx';
 
@@ -70,7 +71,7 @@ export default function AboutPage() {
   const companyName = (settings?.companyName || 'Kasha Trading').replace(/\s*\[Placeholder\]/i, '');
 
   return (
-    <div className="bg-white">
+    <div className="bg-page">
       <PageHero
         badge="About Our Company"
         title="Connecting Ethiopian growers to"
@@ -78,7 +79,7 @@ export default function AboutPage() {
         crumb="About Us"
         subtitle={about.story}
         image="/images/outgrower-farmers.jpg"
-        stats={figures.slice(0, 4).map((f) => ({ label: f.label.replace(/\s*\[Placeholder\]/i, ''), value: f.value }))}
+        stats={verifiedFigures(figures).slice(0, 4)}
       />
 
       {/* Story */}
@@ -231,7 +232,7 @@ export default function AboutPage() {
           <img
             src="/images/outgrower-farmers.jpg"
             alt="Smallholder farmers with an agronomist"
-            className="aspect-[4/3] w-full rounded-[2rem] object-cover shadow-card lg:col-span-5"
+            className="aspect-[4/3] w-full rounded-[calc(2rem*var(--radius-scale))] object-cover shadow-card lg:col-span-5"
           />
           <div className="lg:col-span-7">
             <SectionHeading

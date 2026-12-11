@@ -3,8 +3,118 @@
 @tailwind utilities;
 
 @layer base {
+  /* Theme defaults ("Kasha Blue"). The theme engine (src/theme/themeEngine.js) overrides these
+     from Admin → Appearance. Colours are "R G B" channels for Tailwind opacity modifiers. */
+  :root {
+    --navy-50: 241 245 249;
+    --navy-100: 226 232 240;
+    --navy-600: 30 58 95;
+    --navy-700: 22 42 77;
+    --navy-800: 15 30 56;
+    --navy-900: 11 22 44;
+    --navy-950: 6 13 26;
+    --royal-50: 239 246 255;
+    --royal-100: 219 234 254;
+    --royal-200: 191 219 254;
+    --royal-300: 147 197 253;
+    --royal-400: 96 165 250;
+    --royal-500: 59 130 246;
+    --royal-600: 37 99 235;
+    --royal-700: 29 78 216;
+    --royal-800: 30 64 175;
+    --royal-900: 30 58 138;
+    --cyan-50: 236 254 255;
+    --cyan-100: 207 250 254;
+    --cyan-200: 165 243 252;
+    --cyan-300: 103 232 249;
+    --cyan-400: 34 211 238;
+    --cyan-500: 6 182 212;
+    --cyan-600: 8 145 178;
+    --leaf-300: 190 242 100;
+    --leaf-400: 163 230 53;
+    --leaf-500: 132 204 22;
+    /* Neutral tone and site colour roles (see resolveColors in themeEngine.js). */
+    --slate-50: 248 250 252;
+    --slate-100: 241 245 249;
+    --slate-200: 226 232 240;
+    --slate-300: 203 213 225;
+    --slate-400: 148 163 184;
+    --slate-500: 100 116 139;
+    --slate-600: 71 85 105;
+    --slate-700: 51 65 85;
+    --slate-800: 30 41 59;
+    --slate-900: 15 23 42;
+    --slate-950: 2 6 23;
+    --c-page: 255 255 255;
+    --c-card: 255 255 255;
+    --c-section: 248 250 252;
+    --c-border: 226 232 240;
+    --c-header: 255 255 255;
+    --c-footer: 6 13 26;
+    --c-heading: 11 22 44;
+    --c-body: 71 85 105;
+    --c-muted: 100 116 139;
+    --c-link: 37 99 235;
+    --c-on-dark: 255 255 255;
+    --c-btn: 37 99 235;
+    --c-btn-text: 255 255 255;
+    --c-btn2: 255 255 255;
+    --c-btn2-text: 11 22 44;
+    --c-btn-dark: 255 255 255;
+    --c-btn-dark-text: 6 13 26;
+    --c-border-soft: 241 245 249;
+    --c-strong: 51 65 85;
+    --c-btn-hover: 29 78 216;
+    --c-btn-dark-hover: 237 252 254;
+    --c-link-hover: 29 78 216;
+    --c-footer-heading: 255 255 255;
+    --c-footer-text: 203 213 225;
+    --c-footer-muted: 148 163 184;
+    --c-footer-accent: 103 232 249;
+    --c-footer-cta: 255 255 255;
+    --c-footer-cta-text: 6 13 26;
+    --c-footer-cta-hover: 237 252 254;
+    --font-sans: 'Inter Variable', 'Noto Sans Ethiopic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-display: 'Manrope Variable', 'Noto Sans Ethiopic', system-ui, sans-serif;
+    --fw-semibold: 560;
+    --fw-bold: 600;
+    --fw-extrabold: 640;
+    --tracking-tight: -0.02em;
+    --tracking-tighter: -0.035em;
+    --btn-radius: 9999px;
+    --radius-scale: 1;
+    --root-size: 100%;
+  }
   html {
+    font-size: var(--root-size);
     scroll-behavior: smooth;
+    scroll-padding-top: 6rem; /* keep anchored sections clear of the fixed navbar */
+  }
+  body {
+    background-color: rgb(var(--c-page));
+    color: rgb(var(--c-heading));
+    /* Inter alternates: open 4/6/9 and single-storey a for a cleaner, friendlier read. */
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  /* All headings use the display face with balanced line breaks. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display;
+    font-feature-settings: normal;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--royal-500));
+    outline-offset: 3px;
+    border-radius: 6px;
   }
 }
 
@@ -19,13 +129,164 @@
   .pill-badge {
     @apply inline-flex items-center gap-2 rounded-full bg-royal-50 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-royal-700 border border-royal-100;
   }
+
+  /* Section eyebrow: small caps label led by a short gradient rule. */
+  .eyebrow {
+    @apply inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-royal-600;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply h-[2px] w-7 shrink-0 rounded-full bg-gradient-to-r from-royal-600 to-cyan-400;
+  }
+  .eyebrow-dark {
+    @apply text-cyan-400;
+  }
+  .eyebrow-dark::before {
+    @apply from-cyan-400 to-royal-400;
+  }
+
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-royal-600 px-6 py-3 text-sm font-semibold text-white shadow-pill transition-all duration-200 hover:bg-royal-700 hover:-translate-y-0.5 active:translate-y-0;
+    @apply inline-flex items-center justify-center gap-2 bg-btn px-6 py-3 text-sm font-semibold text-btn-text shadow-pill transition-all duration-200 hover:bg-btn-hover hover:-translate-y-0.5 active:translate-y-0;
+    border-radius: var(--btn-radius);
   }
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-navy-900 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-navy-800 hover:-translate-y-0.5;
+    @apply inline-flex items-center justify-center gap-2 bg-navy-900 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-navy-800 hover:-translate-y-0.5;
+    border-radius: var(--btn-radius);
   }
   .btn-outline {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-navy-900 transition-all duration-200 hover:border-royal-300 hover:bg-royal-50/50 hover:text-royal-700;
+    @apply inline-flex items-center justify-center gap-2 border border-slate-200 px-6 py-3 text-sm font-semibold transition-all duration-200 hover:border-royal-300;
+    border-radius: var(--btn-radius);
+    background-color: rgb(var(--c-btn2));
+    color: rgb(var(--c-btn2-text));
   }
+  .btn-outline:hover {
+    background-color: color-mix(in srgb, rgb(var(--c-btn2)) 88%, rgb(var(--royal-100)));
+    color: rgb(var(--c-link-hover));
+  }
+  /* Primary button on dark backgrounds: solid white, matching the hero. */
+  .btn-glow {
+    @apply inline-flex items-center justify-center gap-2 px-7 py-3.5 text-sm font-semibold shadow-sm transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0;
+    border-radius: var(--btn-radius);
+    background-color: rgb(var(--c-btn-dark));
+    color: rgb(var(--c-btn-dark-text));
+  }
+  .btn-glow:hover {
+    background-color: rgb(var(--c-btn-dark-hover));
+  }
+  /* Secondary button on dark backgrounds: thin white outline. */
+  .btn-glass {
+    @apply inline-flex items-center justify-center gap-2 border border-white/40 px-7 py-3.5 text-sm font-semibold text-white transition-all duration-200 hover:border-white hover:bg-white/10;
+    border-radius: var(--btn-radius);
+  }
+
+  /* The footer's call-to-action follows the footer colour (light or dark). */
+  .site-footer {
+    --c-btn-dark: var(--c-footer-cta);
+    --c-btn-dark-text: var(--c-footer-cta-text);
+    --c-btn-dark-hover: var(--c-footer-cta-hover);
+  }
+
+  /* Text link with an animated underline. */
+  .link-arrow {
+    @apply inline-flex items-center gap-1.5 text-sm font-bold text-royal-600 transition-colors hover:text-royal-700;
+  }
+  .link-arrow svg {
+    @apply transition-transform duration-300;
+  }
+  .link-arrow:hover svg {
+    @apply translate-x-1;
+  }
+
+  /* Card that lifts on hover with a soft gradient border glow. */
+  .card-lift {
+    @apply rounded-3xl border border-slate-200/80 bg-white shadow-card transition-all duration-500 ease-out hover:-translate-y-1.5 hover:border-royal-200 hover:shadow-lift;
+  }
+}
+
+@layer utilities {
+  .text-gradient-royal {
+    background: linear-gradient(100deg, rgb(var(--royal-700)) 0%, rgb(var(--royal-600)) 40%, rgb(var(--cyan-600)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .bg-grid-pattern {
+    background-image: linear-gradient(to right, rgb(var(--cyan-300) / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--cyan-300) / 0.07) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  .bg-dot-pattern {
+    background-image: radial-gradient(rgb(var(--navy-900) / 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  .bg-noise {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+  .mask-fade-x {
+    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
+  .pause-on-hover:hover {
+    animation-play-state: paused;
+  }
+}
+
+/* Hero slideshow progress bar. */
+@keyframes kasha-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- Scroll reveal (driven by <Reveal>) ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal[data-variant='left'] {
+  transform: translateX(-32px);
+}
+.reveal[data-variant='right'] {
+  transform: translateX(32px);
+}
+.reveal[data-variant='zoom'] {
+  transform: scale(0.96);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Animated dashed route arcs on the Global Reach map. */
+@keyframes kasha-dash {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+.route-arc {
+  animation: kasha-dash 1.4s linear infinite;
 }

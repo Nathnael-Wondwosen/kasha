@@ -3,10 +3,8 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BarChart3,
-  CalendarDays,
   Expand,
   Handshake,
-  Mail,
   MapPin,
   Sprout,
   Users,
@@ -14,7 +12,7 @@ import {
 } from 'lucide-react';
 import { apiRequest } from '../../services/api.js';
 import { useSite } from '../../context/SiteContext.jsx';
-import { FALLBACK_GALLERY, FALLBACK_POSTS } from '../../data/fallbackData.js';
+import { FALLBACK_GALLERY } from '../../data/fallbackData.js';
 import { CONTAINER, CtaBand, PageHero, SectionHeading } from '../../components/PageBlocks.jsx';
 
 /* ------------------------------------------------------------------ */
@@ -54,7 +52,7 @@ export function ProjectsPage() {
   const [featured, ...rest] = projects;
 
   return (
-    <div className="bg-white">
+    <div className="bg-page">
       <PageHero
         badge="Farms & Supply Programmes"
         title="Projects and"
@@ -68,7 +66,7 @@ export function ProjectsPage() {
         <section className="py-20">
           <div className={CONTAINER}>
             <SectionHeading eyebrow="Featured Project" title={featured.title} />
-            <div className="mt-10 grid overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-card lg:grid-cols-2">
+            <div className="mt-10 grid overflow-hidden rounded-[calc(2rem*var(--radius-scale))] border border-slate-200/80 bg-white shadow-card lg:grid-cols-2">
               <img src={featured.imageUrl} alt={featured.title} className="aspect-[16/10] h-full w-full object-cover" />
               <div className="flex flex-col justify-center p-8 sm:p-12">
                 <span className="w-fit rounded-full bg-royal-50 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-royal-700">
@@ -148,121 +146,6 @@ export function ProjectsPage() {
 }
 
 /* ------------------------------------------------------------------ */
-/* News                                                                */
-/* ------------------------------------------------------------------ */
-
-
-export function formatDate(d) {
-  if (!d) return '';
-  const date = new Date(d);
-  return Number.isNaN(date.getTime())
-    ? ''
-    : date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-}
-
-export function NewsPage() {
-  const [posts, setPosts] = useState(FALLBACK_POSTS);
-  const [category, setCategory] = useState('All');
-
-  useEffect(() => {
-    apiRequest('/api/public/news')
-      .then((res) => {
-        if (res.posts?.length) setPosts(res.posts);
-      })
-      .catch(() => {});
-  }, []);
-
-  const categories = ['All', ...new Set(posts.map((p) => p.category).filter(Boolean))];
-  const visible = category === 'All' ? posts : posts.filter((p) => p.category === category);
-  const [lead, ...others] = visible;
-
-  return (
-    <div className="bg-white">
-      <PageHero
-        badge="News & Harvest Updates"
-        title="Company"
-        accent="updates"
-        crumb="News"
-        subtitle="Harvest windows, operational news, market outlooks and stories from our farming partners."
-        image="/images/product-avocado.jpg"
-      />
-
-      <section className="py-16">
-        <div className={CONTAINER}>
-          <div className="flex flex-wrap gap-2">
-            {categories.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setCategory(c)}
-                className={`rounded-full px-4 py-2 text-xs font-bold transition ${
-                  category === c ? 'bg-royal-600 text-white' : 'border border-slate-200 bg-white text-slate-700 hover:border-royal-300'
-                }`}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-
-          {lead && (
-            <article className="mt-10 grid overflow-hidden rounded-[2rem] border border-slate-200/80 bg-white shadow-card lg:grid-cols-2">
-              {lead.imageUrl && <img src={lead.imageUrl} alt={lead.title} className="aspect-[16/10] h-full w-full object-cover" />}
-              <div className="flex flex-col justify-center p-8 sm:p-12">
-                <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wider">
-                  <span className="text-royal-600">{lead.category}</span>
-                  {formatDate(lead.date || lead.createdAt) && (
-                    <span className="flex items-center gap-1 text-slate-400">
-                      <CalendarDays className="h-3.5 w-3.5" /> {formatDate(lead.date || lead.createdAt)}
-                    </span>
-                  )}
-                </div>
-                <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-navy-900">{lead.title}</h2>
-                <p className="mt-4 text-base leading-relaxed text-slate-600">{lead.excerpt}</p>
-              </div>
-            </article>
-          )}
-
-          <div className="mt-10 grid gap-7 md:grid-cols-2 xl:grid-cols-4">
-            {others.map((post) => (
-              <article key={post._id} className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card transition hover:-translate-y-1 hover:shadow-soft">
-                {post.imageUrl && <img src={post.imageUrl} alt={post.title} className="aspect-[16/10] w-full object-cover" />}
-                <div className="p-6">
-                  <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider">
-                    <span className="text-royal-600">{post.category}</span>
-                    <span className="text-slate-400">{formatDate(post.date || post.createdAt)}</span>
-                  </div>
-                  <h3 className="mt-3 text-lg font-bold leading-snug text-navy-900">{post.title}</h3>
-                  <p className="mt-2 text-sm text-slate-600">{post.excerpt}</p>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-navy-900 py-16 text-white">
-        <div className={`${CONTAINER} flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center`}>
-          <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-royal-600">
-              <Mail className="h-6 w-6" />
-            </div>
-            <div>
-              <h2 className="text-2xl font-extrabold">Get harvest window alerts</h2>
-              <p className="mt-1 text-sm text-slate-300">
-                Tell our export desk which products you buy and we&apos;ll let you know when their season opens.
-              </p>
-            </div>
-          </div>
-          <Link to="/contact" className="btn-primary shrink-0">
-            Subscribe via Export Desk <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* Gallery                                                             */
 /* ------------------------------------------------------------------ */
 
@@ -292,7 +175,7 @@ export function GalleryPage() {
   const count = (c) => (c === 'all' ? items.length : items.filter((i) => i.category === c).length);
 
   return (
-    <div className="bg-white">
+    <div className="bg-page">
       <PageHero
         badge="Gallery"
         title="Farms, packhouses"
@@ -417,7 +300,7 @@ export function LegalPage() {
   const email = settings?.contacts?.email;
 
   return (
-    <div className="bg-white">
+    <div className="bg-page">
       <PageHero
         badge="Legal & Compliance"
         title="Privacy policy and"

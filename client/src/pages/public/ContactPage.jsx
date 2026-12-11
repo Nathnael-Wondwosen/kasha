@@ -59,7 +59,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="bg-white">
+    <div className="bg-page">
       <PageHero
         badge="Contact Export Desk"
         title="Get in"
@@ -119,7 +119,7 @@ export default function ContactPage() {
                   href={`https://wa.me/${String(contacts.whatsapp || '').replace(/\D/g, '')}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-royal-600 px-4 py-2 text-xs font-bold text-white hover:bg-royal-700"
+                  className="inline-flex items-center gap-2 rounded-full bg-btn px-4 py-2 text-xs font-bold text-btn-text hover:bg-btn-hover"
                 >
                   <MessageCircle className="h-4 w-4" />
                   WhatsApp
@@ -128,7 +128,7 @@ export default function ContactPage() {
                   href={`https://t.me/${String(contacts.telegram || '').replace('@', '')}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-royal-600 px-4 py-2 text-xs font-bold text-white hover:bg-royal-700"
+                  className="inline-flex items-center gap-2 rounded-full bg-btn px-4 py-2 text-xs font-bold text-btn-text hover:bg-btn-hover"
                 >
                   <Send className="h-4 w-4" />
                   Telegram

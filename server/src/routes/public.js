@@ -14,6 +14,7 @@ import { ContactMessage } from '../models/ContactMessage.js';
 import { SiteSettings } from '../models/SiteSettings.js';
 import { uploadCv } from '../middleware/upload.js';
 import { checkSpam } from '../utils/spamGuard.js';
+import { livePostFilter, toPublicPost } from '../utils/news.js';
 import { MongoRateLimitStore } from '../utils/mongoRateLimitStore.js';
 import { BUCKETS, deleteFile, findFile, sendStoredFile, storeFile } from '../utils/fileStorage.js';
 
@@ -111,10 +112,84 @@ router.get('/projects', async (_req, res, next) => {
   }
 });
 
-router.get('/news', async (_req, res, next) => {
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Newsroom listing.
+ * Query: category, q (search), page (1+), limit (1-24), withFeatured=1 (also return the lead story,
+ * excluded from `posts` so pagination never repeats it).
+ */
+router.get('/news', async (req, res, next) => {
   try {
-    const posts = await NewsPost.find({ published: true }).sort({ publishedAt: -1 }).lean();
-    res.json({ posts });
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(24, Math.max(1, parseInt(req.query.limit, 10) || 12));
+    const category = typeof req.query.category === 'string' ? req.query.category.slice(0, 40) : '';
+    const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 80) : '';
+    const live = livePostFilter();
+
+    let featured = null;
+    if (req.query.withFeatured === '1') {
+      featured =
+        (await NewsPost.findOne({ ...live, featured: true }).sort({ publishedAt: -1 }).lean()) ||
+        (await NewsPost.findOne(live).sort({ publishedAt: -1 }).lean());
+    }
+
+    const filter = { ...live };
+    if (category && category !== 'All') filter.category = category;
+    if (q) {
+      const rx = new RegExp(escapeRegex(q), 'i');
+      filter.$or = [{ title: rx }, { excerpt: rx }, { tags: rx }];
+    }
+    if (featured) filter._id = { $ne: featured._id };
+
+    const [posts, total, categories] = await Promise.all([
+      NewsPost.find(filter)
+        .sort({ publishedAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+        .lean(),
+      NewsPost.countDocuments(filter),
+      NewsPost.distinct('category', live),
+    ]);
+
+    res.json({
+      featured: featured ? toPublicPost(featured) : null,
+      posts: posts.map((p) => toPublicPost(p)),
+      total,
+      page,
+      pages: Math.max(1, Math.ceil(total / limit)),
+      categories: categories.filter(Boolean).sort(),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/** Single article (counts a view) plus up to three related stories. */
+router.get('/news/:slug', async (req, res, next) => {
+  try {
+    const slug = String(req.params.slug || '').toLowerCase().slice(0, 120);
+    const live = livePostFilter();
+    const post = await NewsPost.findOneAndUpdate(
+      { ...live, slug },
+      { $inc: { views: 1 } },
+      { returnDocument: 'after', timestamps: false }
+    ).lean();
+    if (!post) return res.status(404).json({ error: 'Article not found' });
+
+    let related = await NewsPost.find({ ...live, category: post.category, _id: { $ne: post._id } })
+      .sort({ publishedAt: -1 })
+      .limit(3)
+      .lean();
+    if (related.length < 3) {
+      const more = await NewsPost.find({ ...live, _id: { $nin: [post._id, ...related.map((r) => r._id)] } })
+        .sort({ publishedAt: -1 })
+        .limit(3 - related.length)
+        .lean();
+      related = [...related, ...more];
+    }
+
+    res.json({ post: toPublicPost(post, { withBody: true }), related: related.map((r) => toPublicPost(r)) });
   } catch (err) {
     next(err);
   }

@@ -11,6 +11,7 @@ export const DICTIONARY = {
       gallery: 'Gallery',
       careers: 'Careers',
       contact: 'Contact',
+      more: 'More',
       requestQuote: 'Request a Quote',
     },
     home: {
@@ -61,6 +62,7 @@ export const DICTIONARY = {
       gallery: 'ማዕከለ-ስዕላት',
       careers: 'ስራዎች',
       contact: 'ያግኙን',
+      more: 'ተጨማሪ',
       requestQuote: 'ዋጋ ይጠይቁ',
     },
     home: {

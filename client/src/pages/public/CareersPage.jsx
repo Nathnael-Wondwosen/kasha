@@ -102,7 +102,7 @@ export default function CareersPage() {
   };
 
   return (
-    <div className="bg-white">
+    <div className="bg-page">
       <PageHero
         badge="Careers"
         title="Join our agricultural"

@@ -1,152 +1,269 @@
-import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { Globe, Menu, Sprout, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { ChevronDown, Globe, Mail, Menu, Phone, Sprout, X } from 'lucide-react';
 import { useI18n } from '../context/I18nContext.jsx';
 import { useSite } from '../context/SiteContext.jsx';
+import { useScrolled } from './Motion.jsx';
+import { useAppliedTheme } from '../theme/useAppliedTheme.js';
 
 export default function Navbar() {
   const { lang, switchLang, t } = useI18n();
   const { settings, openRfq } = useSite();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef(null);
+  const scrolled = useScrolled(16);
+  const { pathname } = useLocation();
+  const { heroStyle } = useAppliedTheme();
 
-  const navItems = [
+  // Every public page opens on a dark hero: the bar is transparent with light text there,
+  // and becomes a plain white bar once the page scrolls (or the mobile menu opens).
+  // The "split" homepage hero is light, so the bar starts solid there.
+  const lightHero = pathname === '/' && heroStyle === 'split';
+  const solid = scrolled || mobileOpen || lightHero;
+
+  const primary = [
     { to: '/', label: t.nav.home },
+    { to: '/about', label: t.nav.about },
+    { to: '/products', label: t.nav.products },
     { to: '/services', label: t.nav.services },
     { to: '/projects', label: t.nav.projects },
-    { to: '/products', label: t.nav.products },
+    { to: '/contact', label: t.nav.contact },
+  ];
+  const more = [
     { to: '/quality', label: t.nav.quality },
-    { to: '/about', label: t.nav.about },
     { to: '/news', label: t.nav.news },
     { to: '/gallery', label: t.nav.gallery },
     { to: '/careers', label: t.nav.careers },
   ];
+  const moreActive = more.some((m) => pathname.startsWith(m.to));
+
+  useEffect(() => {
+    setMobileOpen(false);
+    setMoreOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen && !moreOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        setMoreOpen(false);
+      }
+    };
+    const onDown = (e) => {
+      if (moreOpen && moreRef.current && !moreRef.current.contains(e.target)) setMoreOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onDown);
+    };
+  }, [mobileOpen, moreOpen]);
 
   const brandName = (settings?.companyName || 'Kasha Trading').replace(/\s*\[Placeholder\]/i, '');
-  const parts = brandName.split(' ');
-  const firstWord = parts[0] || 'Kasha';
-  const restWords = parts.slice(1).join(' ') || 'Trading';
+  const [firstWord, ...rest] = brandName.split(' ');
+  const restWords = rest.join(' ');
+  const contacts = settings?.contacts || {};
+
+  const linkClass = (isActive) =>
+    `relative whitespace-nowrap py-2 text-sm font-medium transition-colors ${
+      solid
+        ? isActive
+          ? 'text-navy-900'
+          : 'text-slate-600 hover:text-navy-900'
+        : isActive
+          ? 'text-white'
+          : 'text-white/75 hover:text-white'
+    }`;
+  const underline = (isActive) =>
+    `absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full transition-opacity ${
+      solid ? 'bg-royal-600' : 'bg-white'
+    } ${isActive ? 'opacity-100' : 'opacity-0'}`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-md">
-      <div className="page-container flex items-center justify-between py-4">
-        {/* Brand / Logo (StratosGroup style) */}
-        <Link to="/" className="group flex items-center gap-2.5">
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
+        solid ? 'border-b border-slate-200 bg-header/95 backdrop-blur-md' : 'border-b border-white/10 bg-transparent'
+      }`}
+    >
+      <div className="page-container flex h-[72px] items-center justify-between gap-6">
+        {/* Brand */}
+        <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label={`${brandName} home`}>
           {settings?.logoUrl ? (
-            <img src={settings.logoUrl} alt={brandName} className="h-9 w-9 rounded-xl object-contain" />
+            <img src={settings.logoUrl} alt={brandName} className="h-9 w-9 rounded-lg object-contain" />
           ) : (
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-navy-900 text-cyan-400 shadow-sm ring-1 ring-royal-500/20 transition-transform group-hover:scale-105">
+            <span
+              className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+                solid ? 'bg-navy-900 text-cyan-300' : 'bg-white/10 text-white ring-1 ring-white/25'
+              }`}
+            >
               <Sprout className="h-5 w-5" />
-            </div>
+            </span>
           )}
-          <div className="leading-none">
-            <span className="text-lg font-extrabold tracking-tight text-navy-900">
-              {firstWord}{' '}
-              <span className="text-royal-600">{restWords}</span>
-            </span>
-            <span className="mt-0.5 block text-[9px] font-bold uppercase tracking-widest text-slate-400">
-              Logo Pending
-            </span>
-          </div>
+          <span
+            className={`font-display text-[17px] font-extrabold tracking-tight transition-colors ${
+              solid ? 'text-navy-900' : 'text-white'
+            }`}
+          >
+            {firstWord}
+            {restWords && <span className={`font-medium ${solid ? 'text-slate-500' : 'text-white/70'}`}> {restWords}</span>}
+          </span>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden items-center gap-4 xl:flex 2xl:gap-7">
-          {navItems.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.to === '/'}
-              className={({ isActive }) =>
-                `text-sm font-medium transition-colors ${
-                  isActive ? 'font-semibold text-royal-600' : 'text-slate-600 hover:text-navy-900'
-                }`
-              }
-            >
-              {item.label}
+        {/* Desktop navigation */}
+        <nav className="hidden items-center gap-6 xl:flex 2xl:gap-8" aria-label="Main">
+          {primary.map((item) => (
+            <NavLink key={item.to} to={item.to} end={item.to === '/'} className={({ isActive }) => linkClass(isActive)}>
+              {({ isActive }) => (
+                <>
+                  {item.label}
+                  <span className={underline(isActive)} />
+                </>
+              )}
             </NavLink>
           ))}
+
+          <div
+            ref={moreRef}
+            className="relative"
+            onMouseEnter={() => setMoreOpen(true)}
+            onMouseLeave={() => setMoreOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setMoreOpen((v) => !v)}
+              aria-expanded={moreOpen}
+              aria-haspopup="true"
+              className={`${linkClass(moreActive)} inline-flex items-center gap-1`}
+            >
+              {t.nav.more || 'More'}
+              <ChevronDown className={`h-4 w-4 transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
+              <span className={underline(moreActive)} />
+            </button>
+            {moreOpen && (
+              <div className="absolute right-0 top-full pt-3">
+                <div className="animate-drawer-in w-52 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lift">
+                  {more.map((item) => (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      className={({ isActive }) =>
+                        `block rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                          isActive ? 'bg-slate-50 text-navy-900' : 'text-slate-600 hover:bg-slate-50 hover:text-navy-900'
+                        }`
+                      }
+                    >
+                      {item.label}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </nav>
 
-        {/* Actions */}
-        <div className="hidden items-center gap-3 xl:flex">
+        {/* Desktop actions */}
+        <div className="hidden shrink-0 items-center gap-5 xl:flex">
           <button
             type="button"
             onClick={() => switchLang(lang === 'en' ? 'am' : 'en')}
-            className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-royal-200 hover:text-royal-600"
-            title="Switch Language (English / Amharic)"
+            className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors ${
+              solid ? 'text-slate-600 hover:text-navy-900' : 'text-white/75 hover:text-white'
+            }`}
+            title={lang === 'en' ? 'Switch to Amharic' : 'Switch to English'}
           >
-            <Globe className="h-3.5 w-3.5 text-royal-600" />
-            {lang === 'en' ? 'EN / አማ' : 'አማ / EN'}
+            <Globe className="h-4 w-4" />
+            {lang === 'en' ? 'EN' : 'አማ'}
           </button>
-
-          <button type="button" onClick={() => openRfq()} className="btn-primary px-6 py-2.5">
+          <button
+            type="button"
+            onClick={() => openRfq()}
+            className={`rounded-[var(--btn-radius)] px-5 py-2.5 text-sm font-semibold transition-colors ${
+              solid ? 'bg-navy-900 text-white hover:bg-navy-800' : 'bg-white text-navy-950 hover:bg-cyan-50'
+            }`}
+          >
             {t.nav.requestQuote}
           </button>
         </div>
 
-        {/* Mobile Menu Button */}
+        {/* Mobile toggle */}
         <button
           type="button"
           onClick={() => setMobileOpen((v) => !v)}
-          className="rounded-lg p-2 text-slate-700 hover:bg-slate-100 xl:hidden"
-          aria-label="Toggle Menu"
+          className={`flex h-10 w-10 items-center justify-center rounded-lg transition-colors xl:hidden ${
+            solid ? 'text-navy-900 hover:bg-slate-100' : 'text-white hover:bg-white/10'
+          }`}
+          aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={mobileOpen}
         >
           {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile menu */}
       {mobileOpen && (
-        <div className="border-t border-slate-100 bg-white px-4 py-4 xl:hidden">
-          <div className="flex flex-col gap-1.5">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) =>
-                  `rounded-xl px-3 py-2 text-sm font-medium ${
-                    isActive ? 'bg-royal-50 font-semibold text-royal-600' : 'text-slate-700'
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-            <NavLink
-              to="/contact"
-              onClick={() => setMobileOpen(false)}
-              className={({ isActive }) =>
-                `rounded-xl px-3 py-2 text-sm font-medium ${
-                  isActive ? 'bg-royal-50 font-semibold text-royal-600' : 'text-slate-700'
-                }`
-              }
-            >
-              {t.nav.contact}
-            </NavLink>
-            <div className="mt-3 flex items-center gap-2 border-t border-slate-100 pt-3">
-              <button
-                type="button"
-                onClick={() => switchLang(lang === 'en' ? 'am' : 'en')}
-                className="btn-outline flex-1 py-2 text-xs"
-              >
-                <Globe className="h-3.5 w-3.5" />
-                {lang === 'en' ? 'Amharic (አማ)' : 'English (EN)'}
-              </button>
+        <>
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 top-[72px] -z-10 bg-navy-950/40 xl:hidden"
+          />
+          <div className="animate-drawer-in max-h-[calc(100svh-72px)] overflow-y-auto border-t border-slate-100 bg-header xl:hidden">
+            <nav className="page-container py-3" aria-label="Mobile">
+              {[...primary, ...more].map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
+                  className={({ isActive }) =>
+                    `flex items-center justify-between border-b border-slate-100 py-3.5 text-[15px] font-medium last:border-0 ${
+                      isActive ? 'text-royal-700' : 'text-navy-900'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </nav>
+            <div className="page-container border-t border-slate-100 pb-6 pt-5">
               <button
                 type="button"
                 onClick={() => {
                   setMobileOpen(false);
                   openRfq();
                 }}
-                className="btn-primary flex-1 py-2 text-xs"
+                className="w-full rounded-[var(--btn-radius)] bg-navy-900 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-navy-800"
               >
                 {t.nav.requestQuote}
               </button>
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-500">
+                <button
+                  type="button"
+                  onClick={() => switchLang(lang === 'en' ? 'am' : 'en')}
+                  className="inline-flex items-center gap-2 font-medium text-navy-900"
+                >
+                  <Globe className="h-4 w-4 text-royal-600" />
+                  {lang === 'en' ? 'አማርኛ' : 'English'}
+                </button>
+                <div className="flex flex-col gap-1.5 text-right">
+                  {contacts.email && (
+                    <a href={`mailto:${contacts.email}`} className="inline-flex items-center justify-end gap-2 hover:text-royal-600">
+                      <Mail className="h-4 w-4" /> {contacts.email}
+                    </a>
+                  )}
+                  {contacts.phone && (
+                    <span className="inline-flex items-center justify-end gap-2">
+                      <Phone className="h-4 w-4" /> {contacts.phone}
+                    </span>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+        </>
       )}
     </header>
   );

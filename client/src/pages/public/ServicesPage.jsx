@@ -90,7 +90,7 @@ export default function ServicesPage() {
   const { services, openRfq } = useSite();
 
   return (
-    <div className="bg-white">
+    <div className="bg-page">
       <PageHero
         badge="Our Services"
         title="Export, import and"
@@ -116,7 +116,7 @@ export default function ServicesPage() {
               const Icon = SERVICE_ICONS[srv.category] || Truck;
               return (
                 <div key={srv._id || srv.slug} className="grid items-center gap-10 lg:grid-cols-2">
-                  <div className={`overflow-hidden rounded-[2rem] shadow-card ${idx % 2 ? 'lg:order-2' : ''}`}>
+                  <div className={`overflow-hidden rounded-[calc(2rem*var(--radius-scale))] shadow-card ${idx % 2 ? 'lg:order-2' : ''}`}>
                     {srv.imageUrl && (
                       <img src={srv.imageUrl} alt={srv.title} className="aspect-[16/10] w-full object-cover" loading="lazy" />
                     )}
@@ -130,7 +130,7 @@ export default function ServicesPage() {
                         0{idx + 1}
                       </span>
                     </div>
-                    <h3 className="mt-5 text-3xl font-extrabold tracking-tight text-navy-900">{srv.title}</h3>
+                    <h3 className="mt-5 text-2xl font-extrabold tracking-tight sm:text-[1.75rem] text-navy-900">{srv.title}</h3>
                     <p className="mt-3 text-base leading-relaxed text-slate-600">{srv.summary}</p>
                     {SERVICE_DETAILS[srv.category] && (
                       <p className="mt-3 text-sm italic text-slate-500">{SERVICE_DETAILS[srv.category]}</p>

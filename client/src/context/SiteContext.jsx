@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { apiRequest } from '../services/api.js';
 import { FALLBACK_BOOTSTRAP } from '../data/fallbackData.js';
+import { applyTheme } from '../theme/themeEngine.js';
 
 const SiteContext = createContext(null);
 
@@ -15,6 +16,7 @@ export function SiteProvider({ children }) {
       const data = await apiRequest('/api/public/bootstrap');
       if (data?.settings) {
         setBootstrap(data);
+        applyTheme(data.settings.theme, { persist: true });
         setApiConnected(true);
       }
     } catch {

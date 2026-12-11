@@ -42,6 +42,25 @@ const siteSettingsSchema = new mongoose.Schema(
       metricLabel: { type: String, default: 'COLD-CHAIN COMPLIANCE [SAMPLE]' },
       metricValue: { type: String, default: '99.2%' },
     },
+    // Admin → Appearance. Values are validated against a whitelist (utils/theme.js) before saving.
+    theme: {
+      preset: { type: String, default: 'kasha-blue' },
+      primary: { type: String, default: '#2563EB' },
+      dark: { type: String, default: '#0B162C' },
+      accent: { type: String, default: '#67E8F9' },
+      fresh: { type: String, default: '#A3E635' },
+      headingFont: { type: String, default: 'manrope' },
+      bodyFont: { type: String, default: 'inter' },
+      headingWeight: { type: Number, default: 640 },
+      textSize: { type: String, default: 'standard' },
+      headingTracking: { type: String, default: 'tight' },
+      buttonShape: { type: String, default: 'pill' },
+      cornerStyle: { type: String, default: 'rounded' },
+      neutral: { type: String, default: 'slate' },
+      heroStyle: { type: String, default: 'slideshow' },
+      // Per-role colour overrides (token → hex); roles not listed are derived from the brand colours.
+      colors: { type: mongoose.Schema.Types.Mixed, default: () => ({}) },
+    },
     keyFigures: [
       {
         label: { type: String },
