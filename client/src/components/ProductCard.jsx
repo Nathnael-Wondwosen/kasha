@@ -6,6 +6,7 @@ const CATEGORY_LABELS = {
   vegetables: 'Vegetables',
   coffee_pulses: 'Coffee & Pulses',
   herbs_spices: 'Herbs & Spices',
+  industrial: 'Industrial Plant',
 };
 
 const clean = (s = '') => String(s).replace(/\s*\[(placeholder|sample)\]/gi, '');
@@ -18,6 +19,7 @@ export default function ProductCard({ product, onQuote, onInspect }) {
 
   const specs = [
     { icon: MapPin, label: 'Origin', value: clean(product.origin) },
+    { icon: Package, label: 'Spec', value: product.specification },
     { icon: Package, label: 'MOQ', value: product.minOrder },
     { icon: Clock3, label: 'Shelf life', value: product.shelfLife },
   ].filter((s) => s.value);
@@ -54,7 +56,7 @@ export default function ProductCard({ product, onQuote, onInspect }) {
           onClick={() => onQuote?.(product)}
           className="absolute inset-x-4 bottom-4 hidden translate-y-3 [@media(hover:hover)]:flex items-center justify-center gap-2 rounded-full bg-white/95 py-2.5 text-sm font-bold text-navy-900 opacity-0 shadow-lg backdrop-blur-md transition-all duration-300 hover:bg-white focus-visible:translate-y-0 focus-visible:opacity-100 group-hover:translate-y-0 group-hover:opacity-100"
         >
-          <Send className="h-4 w-4 text-royal-600" /> Quick quote
+          <Send className="h-4 w-4 text-royal-600" /> Order This Item
         </button>
       </div>
 
@@ -85,7 +87,7 @@ export default function ProductCard({ product, onQuote, onInspect }) {
             onClick={() => onQuote?.(product)}
             className="rounded-full bg-royal-50 px-4 py-2 text-xs font-bold text-royal-700 transition hover:bg-royal-600 hover:text-white"
           >
-            Get Quote
+            Order This Item
           </button>
         </div>
       </div>

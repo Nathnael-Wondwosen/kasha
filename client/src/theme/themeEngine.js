@@ -7,7 +7,7 @@ import { ensureFonts } from './fontLoader.js';
  */
 
 const HEX = /^#[0-9a-f]{6}$/i;
-const CACHE_KEY = 'kasha_theme_v1';
+const CACHE_KEY = 'kasha_theme_v2';
 
 /* ------------------------------ colour maths ------------------------------ */
 

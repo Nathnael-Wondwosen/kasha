@@ -1,29 +1,29 @@
 import { useState } from 'react';
-import { Briefcase, CheckCircle2, Clock, FileText, Mail, MapPin, MessageCircle, Phone, Send, ShoppingCart, Sprout } from 'lucide-react';
+import { Briefcase, CheckCircle2, Clock, Factory, Mail, MapPin, MessageCircle, Phone, Send, ShoppingCart, Sprout } from 'lucide-react';
 import { useSite } from '../../context/SiteContext.jsx';
 import { apiRequest } from '../../services/api.js';
 import { CONTAINER, FaqList, PageHero, SectionHeading } from '../../components/PageBlocks.jsx';
 
 const DEPARTMENTS = [
-  { icon: ShoppingCart, title: 'Export Sales', desc: 'Quotes, samples and supply programmes' },
-  { icon: FileText, title: 'Logistics & Documents', desc: 'Bookings, shipping and paperwork' },
-  { icon: Sprout, title: 'Grower Partnerships', desc: 'Outgrower and cooperative enquiries' },
-  { icon: Briefcase, title: 'Careers & HR', desc: 'Jobs, internships and applications' },
+  { icon: ShoppingCart, title: 'Orders & Quotes', desc: 'Product orders and order inquiries' },
+  { icon: Sprout, title: 'Agricultural Products', desc: 'Import and export of commodities' },
+  { icon: Factory, title: 'Industrial Plant', desc: 'Machinery, spare parts and inputs' },
+  { icon: Briefcase, title: 'Partnerships', desc: 'Suppliers and institutional partners' },
 ];
 
 const INQUIRY_TIPS = [
-  'Product name and variety',
-  'Grade, size and packaging preference',
-  'Volume per shipment and frequency',
-  'Destination port or airport',
-  'Preferred Incoterm (FOB, CFR, CIF…)',
-  'Target delivery dates or season',
+  'Organization name and type',
+  'Product names',
+  'Quantity and unit',
+  'Specifications',
+  'Delivery location',
+  'Preferred timeline',
 ];
 
 const CONTACT_FAQS = [
-  { q: 'How quickly will I get a reply?', a: 'Our export desk aims to reply within one business day. Urgent shipping questions are best sent via WhatsApp.' },
-  { q: 'Can I visit your packhouse or partner farms?', a: 'Yes. Buyer visits are welcome with advance notice. We can help with itinerary planning and local transport.' },
-  { q: 'Is there a faster way to get a price?', a: 'Use the Request a Quote button at the top of any page. It collects all the details our team needs in one step.' },
+  { q: 'How quickly will I get a reply?', a: 'Our team reviews order requests and responds within 1 business day.' },
+  { q: 'Who do you supply?', a: 'Government institutions, private companies, wholesalers and NGOs.' },
+  { q: 'How do I place an order?', a: 'Use the Order Products page. It collects the details our team needs in one step.' },
 ];
 
 export default function ContactPage() {
@@ -61,11 +61,11 @@ export default function ContactPage() {
   return (
     <div className="bg-page">
       <PageHero
-        badge="Contact Export Desk"
+        badge="Contact Us"
         title="Get in"
         accent="touch"
         crumb="Contact"
-        subtitle="Reach our export team by form, WhatsApp, Telegram or phone. We usually reply within one business day."
+        subtitle="Send us a message or reach us by email."
         image="/images/cargo-logistics.jpg"
       />
 
@@ -95,17 +95,19 @@ export default function ContactPage() {
               <div className="flex items-start gap-3">
                 <MapPin className="mt-1 h-5 w-5 text-royal-600" />
                 <div>
-                  <div className="text-xs font-bold uppercase text-slate-500">Head Office</div>
+                  <div className="text-xs font-bold uppercase text-slate-500">Address</div>
                   <div className="text-sm font-semibold text-navy-900">{contacts.address}</div>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <Phone className="mt-1 h-5 w-5 text-royal-600" />
-                <div>
-                  <div className="text-xs font-bold uppercase text-slate-500">Phone</div>
-                  <div className="text-sm font-semibold text-navy-900">{contacts.phone}</div>
+              {contacts.phone && (
+                <div className="flex items-start gap-3">
+                  <Phone className="mt-1 h-5 w-5 text-royal-600" />
+                  <div>
+                    <div className="text-xs font-bold uppercase text-slate-500">Phone</div>
+                    <div className="text-sm font-semibold text-navy-900">{contacts.phone}</div>
+                  </div>
                 </div>
-              </div>
+              )}
               <div className="flex items-start gap-3">
                 <Mail className="mt-1 h-5 w-5 text-royal-600" />
                 <div>
@@ -115,6 +117,7 @@ export default function ContactPage() {
               </div>
 
               <div className="flex flex-wrap gap-3 pt-2">
+                {contacts.whatsapp && (
                 <a
                   href={`https://wa.me/${String(contacts.whatsapp || '').replace(/\D/g, '')}`}
                   target="_blank"
@@ -124,6 +127,8 @@ export default function ContactPage() {
                   <MessageCircle className="h-4 w-4" />
                   WhatsApp
                 </a>
+                )}
+                {contacts.telegram && (
                 <a
                   href={`https://t.me/${String(contacts.telegram || '').replace('@', '')}`}
                   target="_blank"
@@ -133,28 +138,22 @@ export default function ContactPage() {
                   <Send className="h-4 w-4" />
                   Telegram
                 </a>
+                )}
               </div>
             </div>
 
-            <div className="rounded-3xl bg-navy-900 p-7 text-white">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-cyan-400">
-                <Clock className="h-4 w-4" /> Office Hours (EAT, UTC+3)
+            {contacts.hours && (
+              <div className="rounded-3xl bg-navy-900 p-7 text-white">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-cyan-400">
+                  <Clock className="h-4 w-4" /> Business Hours
+                </div>
+                <p className="mt-4 whitespace-pre-line text-sm">{contacts.hours}</p>
               </div>
-              <dl className="mt-4 space-y-2 text-sm">
-                <div className="flex justify-between"><dt className="text-slate-300">Monday – Friday</dt><dd className="font-semibold">8:30 – 17:30</dd></div>
-                <div className="flex justify-between"><dt className="text-slate-300">Saturday</dt><dd className="font-semibold">9:00 – 13:00</dd></div>
-                <div className="flex justify-between"><dt className="text-slate-300">Sunday</dt><dd className="font-semibold">Closed</dd></div>
-              </dl>
-              <p className="mt-4 text-xs text-slate-400">During peak harvest, WhatsApp is monitored outside office hours. [Placeholder]</p>
-            </div>
+            )}
 
-            <div className="flex h-56 items-center justify-center rounded-3xl border border-dashed border-royal-200 bg-royal-50/50 p-6 text-center text-sm text-royal-600">
-              <div>
-                <MapPin className="mx-auto h-7 w-7 text-royal-600" />
-                <p className="mt-2 font-semibold">Interactive Office & Packhouse Map [Placeholder]</p>
-                <p className="text-xs text-slate-500">Add Google Maps embed URL in Admin → Settings</p>
-              </div>
-            </div>
+            {contacts.mapEmbedUrl?.startsWith('https://') && (
+              <iframe title="Map of our location" src={contacts.mapEmbedUrl} className="h-56 w-full rounded-3xl border border-slate-200" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+            )}
           </div>
 
           {/* Contact Form */}
@@ -253,9 +252,9 @@ export default function ContactPage() {
         <div className={`${CONTAINER} grid gap-12 lg:grid-cols-12`}>
           <div className="lg:col-span-5">
             <SectionHeading
-              eyebrow="Faster Quotes"
+              eyebrow="Faster Replies"
               title="What to include in your inquiry"
-              intro="The more detail you share, the faster and more accurate our quotation will be."
+              intro="The more detail you share, the faster and more accurate our reply will be."
             />
           </div>
           <ul className="grid gap-4 sm:grid-cols-2 lg:col-span-7">

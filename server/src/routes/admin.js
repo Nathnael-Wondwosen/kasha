@@ -6,6 +6,7 @@ import { logActivity } from '../utils/activityLogger.js';
 import { BUCKETS, findFile, sendStoredFile, storeFile } from '../utils/fileStorage.js';
 import { cleanNewsInput, slugify, uniqueSlug } from '../utils/news.js';
 import { cleanTheme } from '../utils/theme.js';
+import { httpError } from '../utils/httpError.js';
 import { User, USER_ROLES } from '../models/User.js';
 import { Product } from '../models/Product.js';
 import { Service } from '../models/Service.js';
@@ -317,7 +318,7 @@ router.post('/vacancies', requireRole('hr'), async (req, res, next) => {
 
 router.patch('/vacancies/:id', requireRole('hr'), async (req, res, next) => {
   try {
-    const vacancy = await Vacancy.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' }).lean();
+    const vacancy = await Vacancy.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after', runValidators: true }).lean();
     if (!vacancy) return res.status(404).json({ error: 'Vacancy not found' });
     await logActivity({
       user: req.user,
@@ -498,12 +499,31 @@ router.get('/settings', requireRole('content_editor', 'super_admin'), async (_re
 });
 
 // Fields an admin may change through the general settings form. The theme has its own validated route.
-const EDITABLE_SETTINGS = ['companyName', 'tagline', 'logoUrl', 'companyProfileUrl', 'contacts', 'socialLinks', 'seo', 'hero', 'keyFigures', 'certifications', 'about'];
+const EDITABLE_SETTINGS = ['companyName', 'tagline', 'logoUrl', 'companyProfileUrl', 'contacts', 'socialLinks', 'seo', 'hero', 'keyFigures', 'certifications', 'about', 'topBar'];
+
+// Top bar: whitelisted item types, plain text only (rendered as text, never HTML). Mirrors client/src/utils/topBar.js.
+const TOP_BAR_TYPES = ['address', 'phone', 'email', 'whatsapp', 'hours', 'note'];
+function cleanTopBar(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw httpError(400, 'topBar must be an object.');
+  const items = Array.isArray(input.items) ? input.items : [];
+  if (items.length > 6) throw httpError(400, 'The top bar can show at most 6 items.');
+  return {
+    enabled: input.enabled !== false,
+    items: items.map((it) => {
+      if (!it || !TOP_BAR_TYPES.includes(it.type)) throw httpError(400, 'Unknown top bar item type.');
+      const text = typeof it.text === 'string' ? it.text.trim() : '';
+      if (text.length > 120) throw httpError(400, 'Top bar items must be 120 characters or fewer.');
+      if (!text && (it.type === 'hours' || it.type === 'note')) throw httpError(400, 'Working hours and notes need some text.');
+      return { type: it.type, text, side: it.side === 'left' ? 'left' : 'right' };
+    }),
+  };
+}
 
 router.put('/settings', requireRole('content_editor', 'super_admin'), async (req, res, next) => {
   try {
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     const update = Object.fromEntries(EDITABLE_SETTINGS.filter((k) => body[k] !== undefined).map((k) => [k, body[k]]));
+    if (update.topBar !== undefined) update.topBar = cleanTopBar(update.topBar);
     const settings = await SiteSettings.findOneAndUpdate(
       { singletonKey: 'primary' },
       { $set: update },

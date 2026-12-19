@@ -2,23 +2,30 @@ import mongoose from 'mongoose';
 import { nextSequence } from './Counter.js';
 
 export const QUOTE_STATUSES = ['new', 'contacted', 'quoted', 'won', 'lost'];
+export const ORGANIZATION_TYPES = ['Government', 'Private Company', 'Wholesale', 'NGO', 'Other'];
+export const ORDER_CATEGORIES = ['Agricultural Products', 'Industrial Plant'];
 export const INCOTERMS = ['FOB', 'CIF', 'CFR', 'EXW', 'DAP'];
 
 const quoteRequestSchema = new mongoose.Schema(
   {
     referenceCode: { type: String, unique: true, required: true },
-    buyerName: { type: String, required: true, trim: true },
-    company: { type: String, required: true, trim: true },
-    email: { type: String, required: true, lowercase: true, trim: true },
-    phone: { type: String, default: '', trim: true },
+    buyerName: { type: String, required: true, trim: true, maxlength: 120 },
+    company: { type: String, required: true, trim: true, maxlength: 160 },
+    organizationType: { type: String, enum: ORGANIZATION_TYPES },
+    email: { type: String, required: true, lowercase: true, trim: true, maxlength: 160 },
+    phone: { type: String, default: '', trim: true, maxlength: 40 },
+    category: { type: String, enum: ORDER_CATEGORIES },
     productId: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
-    productName: { type: String, required: true, trim: true },
-    quantity: { type: Number, required: true, min: 1 },
-    unit: { type: String, enum: ['MT', 'kg', 'containers'], default: 'MT' },
-    destination: { type: String, required: true, trim: true },
-    incoterm: { type: String, enum: INCOTERMS, default: 'FOB' },
+    // Free text: the product(s) with quantity and unit.
+    productName: { type: String, required: true, trim: true, maxlength: 2000 },
+    // Delivery location and preferred timeline.
+    destination: { type: String, default: '', trim: true, maxlength: 500 },
+    notes: { type: String, default: '', maxlength: 4000 },
+    // Only present on requests made through the earlier export quote form.
+    quantity: { type: Number },
+    unit: { type: String },
+    incoterm: { type: String, enum: INCOTERMS },
     targetDate: { type: Date },
-    notes: { type: String, default: '' },
     status: { type: String, enum: QUOTE_STATUSES, default: 'new' },
     internalNotes: { type: String, default: '' },
     assignedTo: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },

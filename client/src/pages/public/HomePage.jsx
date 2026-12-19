@@ -4,37 +4,28 @@ import {
   ArrowRight,
   ArrowUpRight,
   Award,
-  Boxes,
   CheckCircle2,
-  Images,
   MapPin,
-  Plane,
   ShieldCheck,
-  Sprout,
-  Store,
   ThermometerSnowflake,
 } from 'lucide-react';
 import { useSite } from '../../context/SiteContext.jsx';
+import { useOrder } from '../../utils/useOrder.js';
 import { useI18n } from '../../context/I18nContext.jsx';
 import ProductCard from '../../components/ProductCard.jsx';
-import ExportTimeline from '../../components/ExportTimeline.jsx';
-import SeasonalCalendar from '../../components/SeasonalCalendar.jsx';
 import HomeHero from '../../components/home/HomeHero.jsx';
 import { Reveal } from '../../components/Motion.jsx';
 import { CtaBand, SectionHeading } from '../../components/PageBlocks.jsx';
 import {
   AboutIntro,
-  GlobalReach,
   ServicesShowcase,
   WhoWeServe,
   WhyChooseUs,
 } from '../../components/HomeSections.jsx';
 import NewsCard from '../../components/NewsCard.jsx';
+import { DIVISIONS } from '../../data/company.js';
 import { apiRequest } from '../../services/api.js';
 import { normalizePost } from '../../utils/news.js';
-import { FALLBACK_GALLERY, FALLBACK_POSTS } from '../../data/fallbackData.js';
-
-const SERVICE_ICONS = { export: Plane, import_sourcing: Boxes, wholesale: Store, production: Sprout };
 
 const viewAll = (to, label) => (
   <Link to={to} className="link-arrow shrink-0">
@@ -43,10 +34,11 @@ const viewAll = (to, label) => (
 );
 
 export default function HomePage() {
-  const { settings, featuredProducts, services, projects, openRfq } = useSite();
+  const { settings, featuredProducts, projects } = useSite();
   const { t } = useI18n();
   const navigate = useNavigate();
-  const [latestNews, setLatestNews] = useState(() => FALLBACK_POSTS.slice(0, 3).map(normalizePost));
+  const openOrder = useOrder();
+  const [latestNews, setLatestNews] = useState([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -54,55 +46,33 @@ export default function HomePage() {
       .then((res) => {
         if (!cancelled) setLatestNews((res.posts || []).map(normalizePost));
       })
-      .catch(() => {}); // API unreachable: keep the bundled sample stories
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
   }, []);
-
+  const products = (featuredProducts || []).slice(0, 6);
   const hero = settings?.hero || {};
   const figures = settings?.keyFigures || [];
   const certifications = settings?.certifications || [];
 
-  const handleDownloadProfile = () => {
-    if (settings?.companyProfileUrl) {
-      window.open(settings.companyProfileUrl, '_blank', 'noopener,noreferrer');
-      return;
-    }
-    const content = [
-      `${settings?.companyName || 'Kasha Trading'} — Company Profile (Placeholder)`,
-      `Tagline: ${settings?.tagline || ''}`,
-      `Email: ${settings?.contacts?.email || ''}`,
-      `Phone: ${settings?.contacts?.phone || ''}`,
-      '',
-      'Products:',
-      ...(featuredProducts || []).map((p) => `- ${p.name} (${p.origin}) | MOQ: ${p.minOrder}`),
-      '',
-      'Note: Replace this generated placeholder with your official PDF via Admin -> Settings.',
-    ].join('\n');
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'kasha-company-profile-placeholder.txt';
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  // The button is only shown once a profile PDF has been linked in Admin → Settings.
+  const handleDownloadProfile = settings?.companyProfileUrl
+    ? () => window.open(settings.companyProfileUrl, '_blank', 'noopener,noreferrer')
+    : undefined;
 
   return (
     <div className="bg-page">
       <HomeHero
         hero={hero}
         figures={figures}
-        onQuote={() => openRfq()}
         onDownloadProfile={handleDownloadProfile}
       />
 
-      <AboutIntro companyName={(settings?.companyName || 'Kasha Trading').replace(/\s*\[Placeholder\]/i, '')} />
+      <AboutIntro companyName={settings?.companyName || 'Kasha Forest General Trading P.L.C.'} />
 
       <ServicesShowcase
-        services={services || []}
-        icons={SERVICE_ICONS}
+        services={DIVISIONS}
         badge={t.home.whatWeDoBadge}
         title={t.home.whatWeDoTitle}
         subtitle={t.home.whatWeDoSubtitle}
@@ -111,29 +81,30 @@ export default function HomePage() {
       <WhyChooseUs />
 
       {/* FEATURED PRODUCTS */}
+      {products.length > 0 && (
       <section className="relative overflow-hidden bg-slate-50/70 py-20 sm:py-24">
         <div className="absolute -right-40 top-20 h-96 w-96 rounded-full bg-royal-100/60 blur-[120px]" aria-hidden="true" />
         <div className="page-container relative">
           <SectionHeading
             eyebrow={t.home.featuredProductsBadge}
             title={t.home.featuredProductsTitle}
-            intro="Export-graded, cold-chain handled and packed to your specification. Every line ships with full phytosanitary documentation."
+            intro="Order any item below, or tell us what you need."
             action={viewAll('/products', t.home.viewAllProducts)}
           />
 
           <div className="mt-12 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-            {(featuredProducts || []).slice(0, 6).map((product, i) => (
+            {products.map((product, i) => (
               <Reveal key={product._id || product.slug} delay={(i % 3) * 100}>
                 <ProductCard
                   product={product}
-                  onQuote={(p) => openRfq(p)}
+                  onQuote={openOrder}
                   onInspect={() => navigate(`/products?highlight=${product.slug}`)}
                 />
               </Reveal>
             ))}
 
             {/* Fills the last row when the product count leaves a gap */}
-            {(featuredProducts || []).slice(0, 6).length % 3 !== 0 && (
+            {products.length % 3 !== 0 && (
               <Reveal delay={200}>
                 <div className="relative isolate flex h-full min-h-[22rem] flex-col justify-between overflow-hidden rounded-3xl bg-navy-950 p-8 text-white shadow-lift">
                   <img
@@ -147,19 +118,19 @@ export default function HomePage() {
                   <div>
                     <span className="eyebrow eyebrow-dark">Full catalogue</span>
                     <h3 className="mt-4 text-2xl font-extrabold leading-tight">
-                      Fruits, vegetables, coffee, pulses, herbs &amp; spices
+                      Agricultural products &amp; industrial plant supplies
                     </h3>
                     <p className="mt-3 text-sm leading-relaxed text-slate-300">
-                      Can&apos;t see what you need? We source to specification. Tell us the product, grade and volume.
+                      Can&apos;t see what you need? Tell us the item, specification and quantity.
                     </p>
                   </div>
                   <div className="mt-8 flex flex-wrap gap-3">
                     <Link to="/products" className="btn-glow group">
                       Browse catalogue <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </Link>
-                    <button type="button" onClick={() => openRfq()} className="btn-glass">
+                    <Link to="/order" className="btn-glass">
                       Custom request
-                    </button>
+                    </Link>
                   </div>
                 </div>
               </Reveal>
@@ -167,34 +138,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
-      {/* EXPORT PROCESS TIMELINE */}
-      <section className="bg-page py-20 sm:py-24">
-        <div className="page-container">
-          <SectionHeading
-            eyebrow={t.home.processBadge}
-            title={t.home.processTitle}
-            intro="Five clear steps, one accountable team. You always know where your order is and what happens next."
-            center
-          />
-          <div className="mt-14">
-            <ExportTimeline />
-          </div>
-        </div>
-      </section>
-
-      {/* SEASONAL AVAILABILITY CALENDAR */}
-      <section className="bg-slate-50/70 py-20 sm:py-24">
-        <div className="page-container">
-          <Reveal>
-            <SeasonalCalendar products={featuredProducts || []} onSelectProduct={(p) => openRfq(p)} />
-          </Reveal>
-        </div>
-      </section>
-
-      <GlobalReach />
-
-      {/* CERTIFICATIONS & QUALITY */}
+      {/* CERTIFICATIONS & QUALITY: shown once real certificates are added. */}
+      {certifications.length > 0 && (
       <section className="relative isolate overflow-hidden bg-navy-950 py-20 text-white sm:py-24 lg:py-28">
         <div className="absolute inset-0 -z-10" aria-hidden="true">
           <img src="/images/packhouse-coldchain.jpg" alt="" className="h-full w-full object-cover opacity-15" loading="lazy" />
@@ -207,13 +154,6 @@ export default function HomePage() {
             dark
             eyebrow={t.home.certificationsBadge}
             title={t.home.certificationsTitle}
-            intro={t.home.placeholderNotice}
-            action={
-              <Link to="/quality" className="btn-glow group shrink-0">
-                <ThermometerSnowflake className="h-4 w-4" />
-                Explore Quality & Cold Chain
-              </Link>
-            }
           />
 
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -239,8 +179,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
-      {/* FEATURED PROJECTS */}
+      {/* FEATURED PROJECTS: shown once real projects are added. */}
+      {projects?.length > 0 && (
       <section className="bg-page py-20 sm:py-24">
         <div className="page-container">
           <SectionHeading eyebrow="Our work" title="Featured projects" action={viewAll('/projects', 'View all projects')} />
@@ -282,18 +224,13 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      )}
 
-      <WhoWeServe onQuote={() => openRfq()} />
-
-      {/* LATEST NEWS */}
+      {/* LATEST NEWS: appears as soon as an article is published. */}
       {latestNews.length > 0 && (
       <section className="bg-page py-20 sm:py-24">
         <div className="page-container">
-          <SectionHeading
-            eyebrow="News & harvest updates"
-            title="Latest from the farm and port"
-            action={viewAll('/news', 'All news')}
-          />
+          <SectionHeading eyebrow="News & updates" title="Latest from Kasha" action={viewAll('/news', 'All news')} />
           <div className="mt-12 grid gap-x-8 gap-y-12 md:grid-cols-3">
             {latestNews.map((post, i) => (
               <Reveal key={post._id || post.slug} delay={i * 110}>
@@ -305,44 +242,7 @@ export default function HomePage() {
       </section>
       )}
 
-      {/* GALLERY PREVIEW */}
-      <section className="bg-slate-50/70 py-20 sm:py-24">
-        <div className="page-container">
-          <SectionHeading
-            eyebrow="Gallery"
-            title="Inside our operations"
-            action={
-              <Link to="/gallery" className="btn-outline shrink-0">
-                <Images className="h-4 w-4" /> View full gallery
-              </Link>
-            }
-          />
-          <div className="mt-12 grid auto-rows-[160px] grid-cols-2 gap-4 sm:auto-rows-[200px] md:grid-cols-4 lg:auto-rows-[230px]">
-            {FALLBACK_GALLERY.slice(0, 5).map((item, i) => (
-              <Reveal
-                key={item._id}
-                variant="zoom"
-                delay={i * 80}
-                className={i === 0 ? 'col-span-2 row-span-2' : ''}
-              >
-                <Link to="/gallery" className="group relative block h-full overflow-hidden rounded-3xl bg-slate-200">
-                  <img
-                    src={item.imageUrl}
-                    alt={item.title}
-                    className="h-full w-full object-cover transition duration-[1.2s] group-hover:scale-110"
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-navy-950/80 via-navy-950/0 to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-100" />
-                  <div className="absolute bottom-0 p-4 sm:p-5">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">{item.category}</span>
-                    <p className={`font-bold text-white ${i === 0 ? 'text-lg sm:text-xl' : 'text-sm'}`}>{item.title}</p>
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+      <WhoWeServe />
 
       <CtaBand />
     </div>

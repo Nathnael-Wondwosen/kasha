@@ -41,7 +41,7 @@ function WeeklyBars({ data }) {
                   onFocus={() => setHover(i)}
                   onBlur={() => setHover(null)}
                   tabIndex={0}
-                  aria-label={`${label}: ${d.count} quote requests`}
+                  aria-label={`${label}: ${d.count} order requests`}
                 >
                   <div
                     className={`w-full rounded-t-[4px] transition-colors ${hover === i ? 'bg-royal-600' : 'bg-royal-500/80'}`}
@@ -115,7 +115,7 @@ export default function Overview({ user, overview, go }) {
   const hr = can(user, 'hr');
 
   const stats = [
-    sales && { label: 'New quote requests', value: c.newQuotes, icon: FileText, tone: 'blue', hint: `${c.totalQuotes ?? 0} in total`, to: 'quotes' },
+    sales && { label: 'New order requests', value: c.newQuotes, icon: FileText, tone: 'blue', hint: `${c.totalQuotes ?? 0} in total`, to: 'quotes' },
     can(user, 'sales', 'content_editor') && { label: 'Unread messages', value: c.unreadMessages, icon: Inbox, tone: 'violet', hint: 'From the contact form', to: 'messages' },
     hr && { label: 'New applications', value: c.recentApplications, icon: Briefcase, tone: 'amber', hint: `${c.openVacancies ?? 0} open vacancies`, to: 'careers' },
     content && { label: 'Live news articles', value: c.liveNews, icon: Newspaper, tone: 'green', hint: `${c.draftNews ?? 0} drafts`, to: 'news' },
@@ -151,11 +151,11 @@ export default function Overview({ user, overview, go }) {
       {sales && (
         <div className="grid gap-6 xl:grid-cols-3">
           <Card className="xl:col-span-2">
-            <CardHeader title="Quote requests per week" description="Last 8 weeks, all products" action={<Button size="sm" variant="ghost" onClick={() => go('quotes')}>Open <ArrowRight className="h-3.5 w-3.5" /></Button>} />
+            <CardHeader title="Order requests per week" description="Last 8 weeks, all products" action={<Button size="sm" variant="ghost" onClick={() => go('quotes')}>Open <ArrowRight className="h-3.5 w-3.5" /></Button>} />
             {overview?.quotesByWeek ? <WeeklyBars data={overview.quotesByWeek} /> : <div className="m-5 h-48 animate-pulse rounded-lg bg-slate-50" />}
           </Card>
           <Card>
-            <CardHeader title="Sales pipeline" description="Quote requests by status" />
+            <CardHeader title="Sales pipeline" description="Order requests by status" />
             <Pipeline counts={overview?.quotePipeline} onOpen={() => go('quotes')} />
           </Card>
         </div>
@@ -164,7 +164,7 @@ export default function Overview({ user, overview, go }) {
       <div className="grid gap-6 xl:grid-cols-3">
         {sales && (
           <Card className="xl:col-span-2">
-            <CardHeader title="Latest quote requests" action={<Button size="sm" variant="ghost" onClick={() => go('quotes')}>View all</Button>} />
+            <CardHeader title="Latest order requests" action={<Button size="sm" variant="ghost" onClick={() => go('quotes')}>View all</Button>} />
             {overview?.latestQuotes?.length ? (
               <ul className="divide-y divide-slate-100">
                 {overview.latestQuotes.map((q) => (
@@ -176,7 +176,7 @@ export default function Overview({ user, overview, go }) {
                           <span className="font-mono text-[11px] text-slate-400">{q.referenceCode}</span>
                         </div>
                         <div className="truncate text-xs text-slate-500">
-                          {q.productName} · {q.quantity} {q.unit} · {q.destination}
+                          {[q.productName, q.destination].filter(Boolean).join(' · ')}
                         </div>
                       </div>
                       <StatusBadge status={q.status} />
@@ -186,7 +186,7 @@ export default function Overview({ user, overview, go }) {
                 ))}
               </ul>
             ) : (
-              <EmptyState icon={FileText} title="No quote requests yet" text="Requests submitted on the website appear here." />
+              <EmptyState icon={FileText} title="No order requests yet" text="Requests submitted on the website appear here." />
             )}
           </Card>
         )}

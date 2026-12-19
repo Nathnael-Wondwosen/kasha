@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Eye, EyeOff, FileText, Loader2, Newspaper, Palette, ShieldCheck, Sprout, Users } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, FileText, Loader2, Newspaper, Palette, ShieldCheck, Users } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { inputCls } from './ui.jsx';
+import BrandLogo from '../../components/BrandLogo.jsx';
 
 /* Demo credentials are only offered while developing locally, never in a production build. */
 const DEV = import.meta.env.DEV;
@@ -47,7 +48,7 @@ export default function AdminLoginPage() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-br from-navy-950 via-navy-950/90 to-royal-900/60" />
         <div className="bg-grid-pattern absolute inset-0 -z-10 opacity-60" />
         <Link to="/" className="flex items-center gap-2.5 self-start">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-royal-600"><Sprout className="h-5 w-5" /></span>
+          <BrandLogo />
           <span className="font-display text-lg font-bold">Kasha Trading</span>
         </Link>
 
@@ -91,7 +92,7 @@ export default function AdminLoginPage() {
       <div className="flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-sm">
           <Link to="/" className="mb-10 flex items-center gap-2.5 lg:hidden">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-royal-600 text-white"><Sprout className="h-5 w-5" /></span>
+            <BrandLogo />
             <span className="font-display text-lg font-bold text-navy-900">Kasha Trading</span>
           </Link>
           <h2 className="text-2xl font-bold tracking-tight text-navy-900">Sign in</h2>

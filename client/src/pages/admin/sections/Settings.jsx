@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BarChart3, Building2, Globe, Home, Phone, Search, Share2 } from 'lucide-react';
+import { BarChart3, Building2, Globe, Home, LayoutPanelTop, Phone, Search, Share2 } from 'lucide-react';
 import { apiRequest } from '../../../services/api.js';
 import KeyFiguresEditor from '../KeyFiguresEditor.jsx';
+import TopBarEditor from '../TopBarEditor.jsx';
 import { Button, Card, CardHeader, Field, Input, PageHeader, Textarea, cx } from '../ui.jsx';
+import LogoField from '../LogoField.jsx';
 
 const SECTIONS = [
   { id: 'company', label: 'Company', icon: Building2, description: 'Name, tagline and downloadable profile.' },
   { id: 'contact', label: 'Contact details', icon: Phone, description: 'Shown in the footer, contact page and quote emails.' },
+  { id: 'topbar', label: 'Top bar', icon: LayoutPanelTop, description: 'Contact strip above the menu. Turn it on or off and choose what it shows.' },
   { id: 'social', label: 'Social links', icon: Share2, description: 'Leave blank to hide a network.' },
   { id: 'seo', label: 'Search & sharing', icon: Search, description: 'How the site appears in Google and link previews.' },
   { id: 'hero', label: 'Home hero', icon: Home, description: 'The first slide of the home page.' },
   { id: 'figures', label: 'Key figures', icon: BarChart3, description: 'Verified numbers for the home and About pages.' },
 ];
-const EDITABLE = ['companyName', 'tagline', 'logoUrl', 'companyProfileUrl', 'contacts', 'socialLinks', 'seo', 'hero', 'keyFigures'];
+const EDITABLE = ['companyName', 'tagline', 'logoUrl', 'companyProfileUrl', 'contacts', 'socialLinks', 'seo', 'hero', 'keyFigures', 'topBar'];
 
 export default function Settings({ notify, refreshBootstrap }) {
   const [saved, setSaved] = useState(null);
@@ -107,7 +110,7 @@ export default function Settings({ notify, refreshBootstrap }) {
               <div className="grid gap-5 sm:grid-cols-2">
                 {text(null, 'companyName', 'Company name')}
                 {text(null, 'tagline', 'Tagline')}
-                {text(null, 'logoUrl', 'Logo image link', { hint: 'Optional. Leave blank to use the standard logo mark.', placeholder: 'https://…' })}
+                <LogoField value={draft.logoUrl} onChange={(v) => set('logoUrl', v)} notify={notify} />
                 {text(null, 'companyProfileUrl', 'Company profile (PDF) link', { hint: 'Used by the "Download company profile" button.', placeholder: 'https://…' })}
               </div>
             )}
@@ -118,6 +121,7 @@ export default function Settings({ notify, refreshBootstrap }) {
                 {text('contacts', 'whatsapp', 'WhatsApp number', { hint: 'International format, digits only, e.g. 251900000000.' })}
                 {text('contacts', 'telegram', 'Telegram handle', { placeholder: '@username' })}
                 {text('contacts', 'address', 'Address', { wide: true, rows: 2 })}
+                {text('contacts', 'hours', 'Business hours', { wide: true, rows: 2, hint: 'Shown on the Contact page. Leave blank to hide.' })}
                 {text('contacts', 'mapEmbedUrl', 'Google Maps embed link', { wide: true, hint: 'From Google Maps → Share → Embed a map → copy the src link.' })}
               </div>
             )}
@@ -151,6 +155,7 @@ export default function Settings({ notify, refreshBootstrap }) {
                 {text('hero', 'heroImageUrl', 'Background image link', { wide: true, hint: 'Optional. Leave blank to use the standard farm photo.', placeholder: 'https://… or /images/…' })}
               </div>
             )}
+            {section === 'topbar' && <TopBarEditor value={draft.topBar} contacts={draft.contacts} onChange={(v) => set('topBar', v)} />}
             {section === 'figures' && <KeyFiguresEditor figures={draft.keyFigures || []} onChange={(v) => set('keyFigures', v)} />}
           </div>
         </Card>

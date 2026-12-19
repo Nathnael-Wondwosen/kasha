@@ -22,7 +22,7 @@ import {
 const STATUSES = ['new', 'contacted', 'quoted', 'won', 'lost'];
 
 function toCsv(rows) {
-  const cols = ['referenceCode', 'createdAt', 'status', 'company', 'buyerName', 'email', 'phone', 'productName', 'quantity', 'unit', 'incoterm', 'destination', 'targetDate', 'notes'];
+  const cols = ['referenceCode', 'createdAt', 'status', 'company', 'organizationType', 'buyerName', 'email', 'phone', 'category', 'productName', 'destination', 'notes'];
   const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
   return [cols.join(','), ...rows.map((r) => cols.map((c) => esc(r[c])).join(','))].join('\n');
 }
@@ -43,11 +43,10 @@ function QuoteDrawer({ quote, user, onClose, onSave }) {
     ['Buyer', `${quote.buyerName}, ${quote.company}`],
     ['Email', <a key="e" href={`mailto:${quote.email}`} className="text-royal-600 hover:underline">{quote.email}</a>],
     ['Phone', quote.phone || '—'],
-    ['Product', quote.productName],
-    ['Quantity', `${quote.quantity} ${quote.unit}`],
-    ['Incoterm', quote.incoterm],
-    ['Destination', quote.destination],
-    ['Target date', formatDate(quote.targetDate)],
+    ['Organization type', quote.organizationType || '—'],
+    ['Category', quote.category || '—'],
+    ['Products & quantity', <span key="p" className="whitespace-pre-wrap">{[quote.productName, quote.quantity && `${quote.quantity} ${quote.unit || ''}`].filter(Boolean).join(' · ')}</span>],
+    ['Delivery & timeline', quote.destination || '—'],
     ['Received', `${formatDate(quote.createdAt, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}`],
   ];
 
@@ -56,13 +55,13 @@ function QuoteDrawer({ quote, user, onClose, onSave }) {
       open
       onClose={onClose}
       title={quote.company}
-      description={`${quote.referenceCode} · ${quote.productName}`}
+      description={quote.referenceCode}
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>
             Close
           </Button>
-          <Button as="a" href={`mailto:${quote.email}?subject=${encodeURIComponent(`Re: Quotation request ${quote.referenceCode}`)}`} icon={Mail}>
+          <Button as="a" href={`mailto:${quote.email}?subject=${encodeURIComponent(`Re: Order request ${quote.referenceCode}`)}`} icon={Mail}>
             Reply by email
           </Button>
         </>
@@ -173,7 +172,7 @@ export default function Quotes({ user, notify, refreshCounts }) {
   const exportCsv = () => {
     const blob = new Blob([toCsv(visible)], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
-    const a = Object.assign(document.createElement('a'), { href: url, download: `quote-requests-${new Date().toISOString().slice(0, 10)}.csv` });
+    const a = Object.assign(document.createElement('a'), { href: url, download: `order-requests-${new Date().toISOString().slice(0, 10)}.csv` });
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
@@ -190,8 +189,8 @@ export default function Quotes({ user, notify, refreshCounts }) {
       ),
     },
     { key: 'buyer', header: 'Contact', render: (q) => <div><div className="text-navy-900">{q.buyerName}</div><div className="text-xs text-slate-400">{q.email}</div></div> },
-    { key: 'product', header: 'Product', render: (q) => <div><div className="text-navy-900">{q.productName}</div><div className="text-xs text-slate-400">{q.quantity} {q.unit}</div></div> },
-    { key: 'dest', header: 'Destination', render: (q) => <div><div>{q.destination}</div><div className="text-xs text-slate-400">{q.incoterm}</div></div> },
+    { key: 'product', header: 'Products', render: (q) => <div><div className="line-clamp-2 max-w-xs text-navy-900">{q.productName}</div><div className="text-xs text-slate-400">{q.category}</div></div> },
+    { key: 'dest', header: 'Delivery', render: (q) => <div className="line-clamp-2 max-w-[14rem]">{q.destination || '—'}</div> },
     { key: 'owner', header: 'Owner', render: (q) => (q.assignedTo ? <span className="flex items-center gap-2"><Avatar name={q.assignedTo.name || '?'} size="sm" /></span> : <span className="text-slate-300">—</span>) },
     { key: 'status', header: 'Status', render: (q) => <StatusBadge status={q.status} /> },
     { key: 'date', header: 'Received', className: 'text-right', render: (q) => <span className="whitespace-nowrap text-xs text-slate-500">{timeAgo(q.createdAt)}</span> },
@@ -200,8 +199,8 @@ export default function Quotes({ user, notify, refreshCounts }) {
   return (
     <div>
       <PageHeader
-        title="Quote requests"
-        description="Requests for quotation submitted through the website."
+        title="Order requests"
+        description="Orders and quote requests submitted through the website."
         actions={<Button variant="secondary" icon={Download} onClick={exportCsv} disabled={!visible.length}>Export CSV</Button>}
       />
       <Card>
@@ -215,7 +214,7 @@ export default function Quotes({ user, notify, refreshCounts }) {
           loading={loading}
           onRowClick={(q) => setOpenId(q._id)}
           selectedKey={openId}
-          empty={<EmptyState icon={FileText} title={quotes.length ? 'No requests match this view' : 'No quote requests yet'} text={quotes.length ? 'Try another status or search term.' : 'Requests submitted on the website will appear here.'} />}
+          empty={<EmptyState icon={FileText} title={quotes.length ? 'No requests match this view' : 'No order requests yet'} text={quotes.length ? 'Try another status or search term.' : 'Requests submitted on the website will appear here.'} />}
         />
       </Card>
       {open && <QuoteDrawer key={open._id + open.updatedAt} quote={open} user={user} onClose={() => setOpenId(null)} onSave={save} />}

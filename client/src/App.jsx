@@ -1,21 +1,20 @@
 import { Suspense, lazy } from 'react';
-import { BrowserRouter, Outlet, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { I18nProvider } from './context/I18nContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { SiteProvider } from './context/SiteContext.jsx';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
-import RfqModal from './components/RfqModal.jsx';
 import HomePage from './pages/public/HomePage.jsx';
 import ProductsPage from './pages/public/ProductsPage.jsx';
 import AboutPage from './pages/public/AboutPage.jsx';
-import ServicesPage from './pages/public/ServicesPage.jsx';
-import QualityPage from './pages/public/QualityPage.jsx';
-import CareersPage from './pages/public/CareersPage.jsx';
 import ContactPage from './pages/public/ContactPage.jsx';
-import { GalleryPage, LegalPage, ProjectsPage } from './pages/public/SecondaryPages.jsx';
+import ServicesPage from './pages/public/ServicesPage.jsx';
+import CareersPage from './pages/public/CareersPage.jsx';
 import NewsPage from './pages/public/NewsPage.jsx';
 import NewsArticlePage from './pages/public/NewsArticlePage.jsx';
+import OrderPage from './pages/public/OrderPage.jsx';
+import { GalleryPage, LegalPage, ProjectsPage } from './pages/public/SecondaryPages.jsx';
 // The admin area is loaded on demand, so public visitors never download dashboard code.
 const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage.jsx'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard.jsx'));
@@ -30,7 +29,6 @@ function PublicLayout() {
         <Outlet />
       </main>
       <Footer />
-      <RfqModal />
     </div>
   );
 }
@@ -47,15 +45,16 @@ export default function App() {
                 <Route path="/" element={<HomePage />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/products" element={<ProductsPage />} />
+                <Route path="/order" element={<OrderPage />} />
+                <Route path="/contact" element={<ContactPage />} />
+                <Route path="/legal" element={<LegalPage />} />
                 <Route path="/services" element={<ServicesPage />} />
-                <Route path="/quality" element={<QualityPage />} />
                 <Route path="/projects" element={<ProjectsPage />} />
                 <Route path="/news" element={<NewsPage />} />
                 <Route path="/news/:slug" element={<NewsArticlePage />} />
                 <Route path="/gallery" element={<GalleryPage />} />
                 <Route path="/careers" element={<CareersPage />} />
-                <Route path="/contact" element={<ContactPage />} />
-                <Route path="/legal" element={<LegalPage />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Route>
 
               <Route path="/admin/login" element={<Suspense fallback={adminFallback}><AdminLoginPage /></Suspense>} />

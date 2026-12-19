@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown, Globe, Mail, Menu, Phone, Sprout, X } from 'lucide-react';
+import { ChevronDown, Globe, Mail, Menu, Phone, X } from 'lucide-react';
 import { useI18n } from '../context/I18nContext.jsx';
 import { useSite } from '../context/SiteContext.jsx';
 import { useScrolled } from './Motion.jsx';
 import { useAppliedTheme } from '../theme/useAppliedTheme.js';
+import { resolveTopBar } from '../utils/topBar.js';
+import BrandLogo from './BrandLogo.jsx';
 
 export default function Navbar() {
   const { lang, switchLang, t } = useI18n();
-  const { settings, openRfq } = useSite();
+  const { settings } = useSite();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const moreRef = useRef(null);
@@ -31,7 +33,6 @@ export default function Navbar() {
     { to: '/contact', label: t.nav.contact },
   ];
   const more = [
-    { to: '/quality', label: t.nav.quality },
     { to: '/news', label: t.nav.news },
     { to: '/gallery', label: t.nav.gallery },
     { to: '/careers', label: t.nav.careers },
@@ -62,10 +63,13 @@ export default function Navbar() {
     };
   }, [mobileOpen, moreOpen]);
 
+
   const brandName = (settings?.companyName || 'Kasha Trading').replace(/\s*\[Placeholder\]/i, '');
-  const [firstWord, ...rest] = brandName.split(' ');
-  const restWords = rest.join(' ');
+  const words = brandName.split(' ');
+  const shortName = words.slice(0, 2).join(' ');
+  const restName = words.slice(2).join(' ');
   const contacts = settings?.contacts || {};
+  const topBar = resolveTopBar(settings?.topBar, contacts);
 
   const linkClass = (isActive) =>
     `relative whitespace-nowrap py-2 text-sm font-medium transition-colors ${
@@ -88,27 +92,55 @@ export default function Navbar() {
         solid ? 'border-b border-slate-200 bg-header/95 backdrop-blur-md' : 'border-b border-white/10 bg-transparent'
       }`}
     >
+      {/* Contact strip (Admin → Settings → Top bar). Tablet and up; folds away once the page scrolls. */}
+      {topBar.enabled && (
+        <div
+          className={`hidden overflow-hidden bg-navy-950 text-slate-300 transition-[max-height,opacity] duration-300 md:block ${
+            scrolled || mobileOpen ? 'max-h-0 opacity-0' : 'max-h-10 opacity-100'
+          }`}
+          aria-hidden={scrolled || undefined}
+        >
+          <div className="page-container flex h-9 items-center justify-between gap-6 text-[13px]">
+            {[topBar.left, topBar.right].map((items, col) => (
+              <ul key={col} className={`flex min-w-0 items-center gap-6 ${col ? 'justify-end' : ''}`}>
+                {items.map(({ type, text, href, icon: Icon, label }, i) => {
+                  const inner = (
+                    <>
+                      <Icon className="h-3.5 w-3.5 shrink-0 text-cyan-300" aria-hidden="true" />
+                      <span className="truncate">{text}</span>
+                    </>
+                  );
+                  return (
+                    <li key={`${type}-${i}`} className="flex min-w-0 items-center">
+                      {href ? (
+                        <a
+                          href={href}
+                          {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                          className="flex min-w-0 items-center gap-2 transition-colors hover:text-white"
+                          aria-label={`${label}: ${text}`}
+                          tabIndex={scrolled ? -1 : undefined}
+                        >
+                          {inner}
+                        </a>
+                      ) : (
+                        <span className="flex min-w-0 items-center gap-2">{inner}</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="page-container flex h-[72px] items-center justify-between gap-6">
         {/* Brand */}
         <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label={`${brandName} home`}>
-          {settings?.logoUrl ? (
-            <img src={settings.logoUrl} alt={brandName} className="h-9 w-9 rounded-lg object-contain" />
-          ) : (
-            <span
-              className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
-                solid ? 'bg-navy-900 text-cyan-300' : 'bg-white/10 text-white ring-1 ring-white/25'
-              }`}
-            >
-              <Sprout className="h-5 w-5" />
-            </span>
-          )}
-          <span
-            className={`font-display text-[17px] font-extrabold tracking-tight transition-colors ${
-              solid ? 'text-navy-900' : 'text-white'
-            }`}
-          >
-            {firstWord}
-            {restWords && <span className={`font-medium ${solid ? 'text-slate-500' : 'text-white/70'}`}> {restWords}</span>}
+          <BrandLogo className="h-10 w-10" />
+          <span className="flex flex-col leading-tight">
+            <span className={`font-display text-[17px] font-extrabold tracking-tight ${solid ? 'text-navy-900' : 'text-white'}`}>{shortName}</span>
+            {restName && <span className={`text-[11px] font-medium ${solid ? 'text-slate-500' : 'text-white/70'}`}>{restName}</span>}
           </span>
         </Link>
 
@@ -124,7 +156,6 @@ export default function Navbar() {
               )}
             </NavLink>
           ))}
-
           <div
             ref={moreRef}
             className="relative"
@@ -177,15 +208,9 @@ export default function Navbar() {
             <Globe className="h-4 w-4" />
             {lang === 'en' ? 'EN' : 'አማ'}
           </button>
-          <button
-            type="button"
-            onClick={() => openRfq()}
-            className={`rounded-[var(--btn-radius)] px-5 py-2.5 text-sm font-semibold transition-colors ${
-              solid ? 'bg-navy-900 text-white hover:bg-navy-800' : 'bg-white text-navy-950 hover:bg-cyan-50'
-            }`}
-          >
-            {t.nav.requestQuote}
-          </button>
+          <Link to="/order" className={`rounded-[var(--btn-radius)] px-5 py-2.5 text-sm font-semibold transition-colors ${solid ? 'bg-btn text-btn-text hover:bg-btn-hover' : 'bg-white text-navy-950'}`}>
+            {t.nav.order}
+          </Link>
         </div>
 
         {/* Mobile toggle */}
@@ -229,16 +254,9 @@ export default function Navbar() {
               ))}
             </nav>
             <div className="page-container border-t border-slate-100 pb-6 pt-5">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  openRfq();
-                }}
-                className="w-full rounded-[var(--btn-radius)] bg-navy-900 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-navy-800"
-              >
-                {t.nav.requestQuote}
-              </button>
+              <Link to="/order" className="block w-full rounded-[var(--btn-radius)] bg-btn py-3.5 text-center text-sm font-semibold text-btn-text hover:bg-btn-hover">
+                {t.nav.order}
+              </Link>
               <div className="mt-5 flex flex-wrap items-center justify-between gap-4 text-sm text-slate-500">
                 <button
                   type="button"

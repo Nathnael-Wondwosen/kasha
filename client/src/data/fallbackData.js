@@ -1,54 +1,31 @@
+/* Shown until the API answers (or if it is unreachable). Live values come from the admin dashboard. */
 export const FALLBACK_BOOTSTRAP = {
   settings: {
-    companyName: 'Kasha Trading [Placeholder]',
-    tagline: 'Ethiopian Fresh Produce & Agricultural Exports',
+    companyName: 'Kasha Forest General Trading P.L.C.',
+    tagline: 'Import & export of agricultural products and industrial plant solutions',
     contacts: {
-      email: 'exports@kasha-placeholder.com',
-      phone: '+251 11 000 0000 [Placeholder]',
-      whatsapp: '+251900000000',
-      telegram: '@kasha_trading_placeholder',
-      address: 'Bole Sub-City, Addis Ababa, Ethiopia [Placeholder]',
+      email: 'kashatrading@gmail.com',
+      phone: '',
+      address: 'Addisugebeya, Addis Ababa, Ethiopia',
+      hours: '',
+      mapEmbedUrl: 'https://www.google.com/maps?q=Addisugebeya,+Addis+Ababa,+Ethiopia&output=embed',
     },
     hero: {
-      badge: 'ETHIOPIAN FARM-TO-PORT EXPORT PARTNER',
-      headlineStart: 'Cultivating premium',
-      headlineAccent: 'agricultural exports',
+      badge: 'Addisugebeya, Addis Ababa, Ethiopia',
+      headlineStart: 'Trusted Import & Export Partner for',
+      headlineAccent: 'Agricultural Products & Industrial Plants',
       subtitle:
-        'Direct farm-gate sourcing, cold-chain grading, and reliable international logistics from Ethiopia to global wholesale markets.',
+        'Delivering reliable bulk sourcing and trade solutions across Ethiopia and international markets for government, private sector, wholesale, and NGO partners.',
       heroImageUrl: '/images/hero-farm.jpg',
-      metricLabel: 'COLD-CHAIN COMPLIANCE [SAMPLE]',
-      metricValue: '99.2%',
     },
-    keyFigures: [
-      { label: 'Annual Export Capacity [Placeholder]', value: '12,000+ MT', isPlaceholder: true },
-      { label: 'Partner Outgrower Farms [Placeholder]', value: '180+', isPlaceholder: true },
-      { label: 'Destination Markets [Placeholder]', value: '14 Countries', isPlaceholder: true },
-      { label: 'Packhouse Cold Storage [Placeholder]', value: '4°C – 12°C', isPlaceholder: true },
-    ],
-    certifications: [
-      { name: 'GlobalG.A.P.', code: 'GGN-PLACEHOLDER', status: 'Placeholder — Pending Verification' },
-      { name: 'HACCP Food Safety', code: 'HACCP-PLACEHOLDER', status: 'Placeholder — Pending Verification' },
-      { name: 'ISO 22000', code: 'ISO-PLACEHOLDER', status: 'Placeholder — Pending Verification' },
-      { name: 'Phytosanitary Export Licence', code: 'MOA-ETH-PLACEHOLDER', status: 'Placeholder — Pending Verification' },
-    ],
     about: {
       story:
-        'Founded to connect Ethiopia’s fertile highland and Rift Valley growers with discerning international buyers. Replace this placeholder story with confirmed company history via the Admin Dashboard.',
+        'Based in Addisugebeya, Addis Ababa, Kasha Forest General Trading P.L.C. is a general trading company dedicated to bridging supply and demand through efficient import and export operations. We focus on two core pillars: agricultural commodities and industrial plant solutions. By combining strong supplier networks with transparent business practices, we serve as a dependable procurement partner for government bodies, private businesses, wholesalers, and non-governmental organizations.',
       mission:
-        'Deliver traceable, export-grade Ethiopian produce with dependable cold-chain execution and fair grower partnerships.',
+        'To provide reliable, high-quality agricultural products and industrial plant supplies through transparent, timely, and scalable import/export services.',
       vision:
-        'To be East Africa’s most trusted agricultural export and sourcing partner for global wholesalers and retailers.',
-      values: ['Traceability & Food Safety', 'Cold-Chain Discipline', 'Fair Grower Partnerships', 'Transparent Trade'],
-      leadership: [
-        { name: '[Placeholder Name]', role: 'Managing Director', bio: 'Update leadership profile in Admin Settings.' },
-        { name: '[Placeholder Name]', role: 'Head of Export & Logistics', bio: 'Update leadership profile in Admin Settings.' },
-        { name: '[Placeholder Name]', role: 'Quality & Agronomy Lead', bio: 'Update leadership profile in Admin Settings.' },
-      ],
-      milestones: [
-        { year: '2021 [Sample]', title: 'Company Incorporation', detail: 'Placeholder milestone — update with verified founding date.' },
-        { year: '2023 [Sample]', title: 'Rift Valley Packhouse', detail: 'Placeholder milestone — cold-chain grading facility.' },
-        { year: '2025 [Sample]', title: 'GCC & EU Air/Sea Corridors', detail: 'Placeholder milestone — expanded chilled export routes.' },
-      ],
+        'To become a leading and trusted general trading partner in Ethiopia and the wider region, recognized for supply chain excellence and long-term institutional partnerships.',
+      values: ['Integrity', 'Reliability', 'Quality Compliance', 'Partnership', 'Efficiency'],
     },
   },
   featuredProducts: [
@@ -225,100 +202,11 @@ export const FALLBACK_BOOTSTRAP = {
       imageUrl: '/images/cargo-logistics.jpg',
     },
   ],
-  openVacanciesCount: 2,
+  openVacanciesCount: 0,
 };
 
-/* Shown only when the API is unreachable. Live articles are managed in Admin → News. */
-const SAMPLE_NOTE = '> Sample article. Replace it with confirmed company news from Admin → News.';
-
-export const FALLBACK_POSTS = [
-  {
-    _id: 'n1',
-    slug: '2026-hass-avocado-harvest',
-    title: '2026 Hass Avocado Harvest Window Opens [Sample]',
-    category: 'Harvest Updates',
-    publishedAt: '2026-03-02',
-    featured: true,
-    author: 'Kasha Export Desk',
-    excerpt: 'Early maturity testing confirms 23%+ dry matter across our partner highland orchards. Pre-season allocations are now open.',
-    body: [
-      SAMPLE_NOTE,
-      'Maturity testing across our partner orchards in the Sidama and Jimma highlands confirms the new Hass avocado season is ready to open.',
-      '## What buyers can expect',
-      '- Class I export fruit, sized 12 to 24 per 4 kg carton',
-      '- Weekly reefer programmes from the second half of the month',
-      '- Air freight available for urgent and sample orders',
-      '## Reserving volume',
-      'Contact our export desk with your destination port, preferred Incoterm and weekly volume to reserve an allocation for the season.',
-    ].join('\n\n'),
-    tags: ['Avocado', 'Harvest'],
-    imageUrl: '/images/product-avocado.jpg',
-    imageAlt: 'Export cartons of Hass avocados',
-  },
-  {
-    _id: 'n2',
-    slug: 'packhouse-cold-room-calibration',
-    title: 'Packhouse Cold-Room Calibration Completed [Sample]',
-    category: 'Operations',
-    publishedAt: '2026-01-18',
-    author: 'Kasha Export Desk',
-    excerpt: 'Annual thermal mapping completed ahead of peak European & Gulf green bean demand.',
-    body: [
-      SAMPLE_NOTE,
-      'Our Rift Valley packhouse has completed its annual thermal mapping and pre-cooling calibration.',
-      '## Why it matters',
-      'Consistent cold-room temperatures protect shelf life from the field to the aircraft, especially for fine green beans and herbs.',
-    ].join('\n\n'),
-    tags: ['Cold chain', 'Quality'],
-    imageUrl: '/images/packhouse-coldchain.jpg',
-    imageAlt: 'Packhouse team grading green beans',
-  },
-  {
-    _id: 'n3',
-    slug: 'outgrower-gap-training-season',
-    title: 'Outgrower GAP Training Season Begins [Sample]',
-    category: 'Community',
-    publishedAt: '2025-12-10',
-    author: 'Kasha Export Desk',
-    excerpt: 'Field days on safe spraying, harvest hygiene and record keeping for partner cooperatives.',
-    body: [
-      SAMPLE_NOTE,
-      'This season our agronomy team is running field days with partner cooperatives across the Central Rift Valley.',
-      '- Safe and recorded crop protection',
-      '- Harvest hygiene and field handling',
-      '- Traceability and record keeping',
-    ].join('\n\n'),
-    tags: ['Outgrowers', 'Training'],
-    imageUrl: '/images/outgrower-farmers.jpg',
-    imageAlt: 'Farmers with an agronomist in the field',
-  },
-  {
-    _id: 'n4',
-    slug: 'mango-season-outlook-gcc',
-    title: 'Mango Season Outlook for GCC Buyers [Sample]',
-    category: 'Market Updates',
-    publishedAt: '2025-11-22',
-    author: 'Kasha Export Desk',
-    excerpt: 'Flowering is on track in Arba Minch; programme bookings open for March–July shipments.',
-    body: [SAMPLE_NOTE, 'Flowering is on track in Arba Minch, and programme bookings are open for March to July shipments.'].join('\n\n'),
-    tags: ['Mango', 'GCC'],
-    imageUrl: '/images/product-mango.jpg',
-    imageAlt: 'Export cartons of mangoes',
-  },
-  {
-    _id: 'n5',
-    slug: 'additional-air-cargo-slot',
-    title: 'Additional Weekly Air-Cargo Slot Secured [Sample]',
-    category: 'Logistics',
-    publishedAt: '2025-10-05',
-    author: 'Kasha Export Desk',
-    excerpt: 'Extra chilled capacity on the Addis Ababa – Dubai route for green beans and herbs.',
-    body: [SAMPLE_NOTE, 'We have secured an additional weekly chilled allocation from Bole cargo terminal to Gulf destinations.'].join('\n\n'),
-    tags: ['Air freight', 'GCC'],
-    imageUrl: '/images/cargo-logistics.jpg',
-    imageAlt: 'Export cargo ready for loading',
-  },
-];
+/* Shown only when the API is unreachable. Articles are managed in Admin → News. */
+export const FALLBACK_POSTS = [];
 
 export const FALLBACK_GALLERY = [
   { _id: 'g1', title: 'Highland Orchard Cultivation [Sample]', category: 'farm', imageUrl: '/images/hero-farm.jpg' },
