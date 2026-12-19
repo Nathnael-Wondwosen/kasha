@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import mongoose from 'mongoose';
 import { connectDatabase } from '../config/db.js';
 import { User } from '../models/User.js';
@@ -14,26 +15,31 @@ async function seed() {
   // 1. Default Admin Users
   const adminEmail = 'admin@kasha-placeholder.com';
   if (!(await User.findOne({ email: adminEmail }))) {
+    // Never hard-code passwords: each account gets a random one, shown once below.
+    const accounts = [adminEmail, 'sales@kasha-placeholder.com', 'hr@kasha-placeholder.com'];
+    const passwords = Object.fromEntries(accounts.map((email) => [email, randomBytes(12).toString('base64url')]));
     await User.create([
       {
         name: 'Super Admin [Placeholder]',
         email: adminEmail,
-        passwordHash: await User.hashPassword('Admin@12345'),
+        passwordHash: await User.hashPassword(passwords[adminEmail]),
         role: 'super_admin',
       },
       {
         name: 'Export Sales Lead [Placeholder]',
         email: 'sales@kasha-placeholder.com',
-        passwordHash: await User.hashPassword('Sales@12345'),
+        passwordHash: await User.hashPassword(passwords['sales@kasha-placeholder.com']),
         role: 'sales',
       },
       {
         name: 'HR Coordinator [Placeholder]',
         email: 'hr@kasha-placeholder.com',
-        passwordHash: await User.hashPassword('Hr@12345'),
+        passwordHash: await User.hashPassword(passwords['hr@kasha-placeholder.com']),
         role: 'hr',
       },
     ]);
+    console.log('[seed] New admin passwords (save them now, they are not shown again):');
+    for (const email of accounts) console.log(`  ${email}  ${passwords[email]}`);
   }
 
   // 2. Site Settings (editable from dashboard). Products are added by staff in Admin -> Products.
