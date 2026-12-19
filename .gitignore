@@ -22,3 +22,6 @@ server/uploads/
 Thumbs.db
 .vscode/
 .idea/
+
+# Database backups
+server/backups/

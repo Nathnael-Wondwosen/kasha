@@ -27,6 +27,9 @@ const APP_STATUSES = ['new', 'reviewed', 'shortlisted', 'rejected'];
 const TYPES = ['Full-time', 'Part-time', 'Contract', 'Seasonal'];
 const EMPTY_VACANCY = { title: '', department: 'Export Operations', location: 'Addis Ababa', employmentType: 'Full-time', closingDate: '', description: '', requirements: '', status: 'open' };
 
+// The closing day itself still accepts applications (matches the server).
+const isPast = (date) => Boolean(date) && date.slice(0, 10) < new Date().toISOString().slice(0, 10);
+
 function ApplicationDrawer({ app, onClose, onSave, notify }) {
   const [notes, setNotes] = useState(app.hrNotes || '');
   const [saving, setSaving] = useState(false);
@@ -141,7 +144,7 @@ function VacancyForm({ initial, onClose, onSaved, notify }) {
       open
       onClose={onClose}
       title={form._id ? 'Edit vacancy' : 'Post a vacancy'}
-      description="Open vacancies are listed on the Careers page."
+      description="Open vacancies are listed on the Careers page until their closing date."
       footer={
         <>
           <Button variant="secondary" onClick={onClose}>Cancel</Button>
@@ -234,7 +237,7 @@ export default function Careers({ notify, refreshCounts }) {
     { key: 'title', header: 'Vacancy', render: (v) => <div><div className="font-semibold text-navy-900">{v.title}</div><div className="text-xs text-slate-400">{v.department} · {v.location}</div></div> },
     { key: 'type', header: 'Type', render: (v) => v.employmentType },
     { key: 'apps', header: 'Applicants', render: (v) => <span className="tabular-nums font-medium text-navy-900">{applicantCount[v._id] || 0}</span> },
-    { key: 'closing', header: 'Closes', render: (v) => <span className="whitespace-nowrap">{formatDate(v.closingDate)}</span> },
+    { key: 'closing', header: 'Closes', render: (v) => <span className="whitespace-nowrap">{formatDate(v.closingDate)}{isPast(v.closingDate) && <span className="ml-1.5 text-xs font-semibold text-red-600">Expired</span>}</span> },
     { key: 'status', header: 'Open', render: (v) => <div onClick={(e) => e.stopPropagation()}><Toggle checked={v.status === 'open'} onChange={() => toggleVacancy(v)} /></div> },
     {
       key: 'edit',

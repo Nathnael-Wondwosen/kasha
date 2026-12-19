@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowUp, Mail, MapPin, Phone, Send, Sprout } from 'lucide-react';
+import { ArrowRight, ArrowUp, Mail, MapPin, Phone } from 'lucide-react';
 import { useSite } from '../context/SiteContext.jsx';
+import BrandLogo from './BrandLogo.jsx';
+import { SUMMARY } from '../data/company.js';
 
 const COMPANY_LINKS = [
   { to: '/about', label: 'About Us' },
   { to: '/services', label: 'Export & Sourcing Services' },
-  { to: '/quality', label: 'Quality & Cold Chain' },
   { to: '/projects', label: 'Farms & Supply Programmes' },
   { to: '/news', label: 'News & Harvest Updates' },
   { to: '/gallery', label: 'Photo Gallery' },
@@ -15,6 +16,7 @@ const BUYER_LINKS = [
   { to: '/products', label: 'Export Catalogue' },
   { to: '/products#calendar', label: 'Seasonal Calendar' },
   { to: '/careers', label: 'Careers & Vacancies' },
+  { to: '/order', label: 'Order Products' },
   { to: '/contact', label: 'Contact Us' },
   { to: '/legal', label: 'Privacy Policy & Terms' },
 ];
@@ -39,7 +41,7 @@ function FooterLinks({ title, links, extra }) {
 }
 
 export default function Footer() {
-  const { settings, openRfq } = useSite();
+  const { settings } = useSite();
   const contacts = settings?.contacts || {};
   const companyName = settings?.companyName || 'Kasha Trading';
   const brandName = companyName.replace(/\s*\[Placeholder\]/i, '');
@@ -55,18 +57,13 @@ export default function Footer() {
           {/* Brand */}
           <div className="space-y-6 lg:col-span-3">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-navy-800 to-navy-900 text-footer-accent ring-1 ring-cyan-400/30">
-                <Sprout className="h-5 w-5" />
-              </span>
+              <BrandLogo className="h-11 w-11" />
               <span className="font-display text-xl font-extrabold tracking-tight text-footer-heading">{brandName}</span>
             </div>
-            <p className="max-w-sm text-sm leading-relaxed text-footer-muted">
-              {settings?.tagline || 'Ethiopian Fresh Produce & Agricultural Exports.'} Sourced at the farm gate, graded
-              in our packhouse and shipped cold to buyers worldwide.
-            </p>
-            <button type="button" onClick={() => openRfq()} className="btn-glow group px-6 py-3">
-              Request a Quote <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </button>
+            <p className="text-justify-prose max-w-sm text-sm leading-relaxed text-footer-muted">{SUMMARY}</p>
+            <Link to="/order" className="btn-glow group px-6 py-3">
+              Order Products <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+            </Link>
           </div>
 
           <div className="lg:col-span-3 lg:pl-6">
@@ -89,22 +86,13 @@ export default function Footer() {
 
           {/* Contact */}
           <div className="lg:col-span-4">
-            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-footer-accent">Export Desk</h4>
+            <h4 className="text-xs font-bold uppercase tracking-[0.2em] text-footer-accent">Contact</h4>
             <ul className="mt-5 grid gap-3 text-sm">
               {[
-                { icon: MapPin, text: contacts.address || 'Addis Ababa, Ethiopia [Placeholder]' },
-                {
-                  icon: Phone,
-                  text: contacts.phone || '+251 11 000 0000',
-                  href: contacts.phone ? `tel:${contacts.phone.replace(/[^\d+]/g, '')}` : undefined,
-                },
-                {
-                  icon: Mail,
-                  text: contacts.email || 'exports@kasha-placeholder.com',
-                  href: `mailto:${contacts.email || 'exports@kasha-placeholder.com'}`,
-                },
-                { icon: Send, text: `WhatsApp / Telegram: ${contacts.telegram || '@kasha_trading_placeholder'}` },
-              ].map(({ icon: Icon, text, href }) => {
+                { icon: MapPin, text: contacts.address },
+                { icon: Phone, text: contacts.phone, href: `tel:${(contacts.phone || '').replace(/[^\d+]/g, '')}` },
+                { icon: Mail, text: contacts.email, href: `mailto:${contacts.email}` },
+              ].filter((item) => item.text).map(({ icon: Icon, text, href }) => {
                 const inner = (
                   <>
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-footer-heading/5 text-footer-accent ring-1 ring-footer-heading/10 transition group-hover:bg-cyan-400/15">
@@ -131,9 +119,8 @@ export default function Footer() {
 
         <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-footer-heading/10 pt-8 text-xs text-footer-muted sm:flex-row">
           <p>
-            © {new Date().getFullYear()} {companyName}. All rights reserved.
+            © {new Date().getFullYear()} {companyName} All rights reserved.
           </p>
-          <p className="text-center">Placeholder figures & certificates shown pending company verification.</p>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}

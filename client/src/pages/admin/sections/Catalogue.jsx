@@ -27,6 +27,7 @@ export const CATEGORIES = [
   { value: 'vegetables', label: 'Vegetables' },
   { value: 'coffee_pulses', label: 'Coffee & pulses' },
   { value: 'herbs_spices', label: 'Herbs & spices' },
+  { value: 'industrial', label: 'Industrial plant' },
 ];
 const catLabel = (v) => CATEGORIES.find((c) => c.value === v)?.label || v;
 const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
@@ -35,7 +36,7 @@ const slugify = (s) => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
 
 const EMPTY = {
   name: '', slug: '', category: 'fruits', origin: '', grade: 'Export Grade A', shortDescription: '', packaging: '', minOrder: '',
-  hsCode: '', shelfLife: '', storageTemp: '', seasonMonths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], imageUrl: '', featured: false, active: true,
+  specification: '', hsCode: '', shelfLife: '', storageTemp: '', seasonMonths: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], imageUrl: '', featured: false, active: true,
 };
 const FIELDS = Object.keys(EMPTY);
 
@@ -119,8 +120,8 @@ function ProductForm({ initial, onClose, onSaved, notify }) {
               {CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
             </Select>
           </Field>
-          <Field label="Origin" required htmlFor="p-origin">
-            <Input id="p-origin" required value={form.origin} onChange={(e) => set({ origin: e.target.value })} placeholder="e.g. Sidama, Jimma" />
+          <Field label="Origin" required={form.category !== 'industrial'} htmlFor="p-origin">
+            <Input id="p-origin" required={form.category !== 'industrial'} value={form.origin} onChange={(e) => set({ origin: e.target.value })} placeholder="e.g. Sidama, Jimma" />
           </Field>
           <Field label="Short description" required htmlFor="p-desc" className="sm:col-span-2">
             <Textarea id="p-desc" required rows={3} value={form.shortDescription} onChange={(e) => set({ shortDescription: e.target.value })} />
@@ -130,8 +131,9 @@ function ProductForm({ initial, onClose, onSaved, notify }) {
         <div>
           <h3 className="mb-3 text-sm font-semibold text-navy-900">Trade details</h3>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Packaging" required htmlFor="p-pack"><Input id="p-pack" required value={form.packaging} onChange={(e) => set({ packaging: e.target.value })} placeholder="4 kg cartons" /></Field>
-            <Field label="Minimum order" required htmlFor="p-moq"><Input id="p-moq" required value={form.minOrder} onChange={(e) => set({ minOrder: e.target.value })} placeholder="5 MT" /></Field>
+            <Field label="Packaging" required={form.category !== 'industrial'} htmlFor="p-pack"><Input id="p-pack" required={form.category !== 'industrial'} value={form.packaging} onChange={(e) => set({ packaging: e.target.value })} placeholder="4 kg cartons" /></Field>
+            <Field label="Minimum order" required={form.category !== 'industrial'} htmlFor="p-moq"><Input id="p-moq" required={form.category !== 'industrial'} value={form.minOrder} onChange={(e) => set({ minOrder: e.target.value })} placeholder="5 MT" /></Field>
+            <Field label="Specifications / capacity" htmlFor="p-spec" className="sm:col-span-2"><Input id="p-spec" value={form.specification} onChange={(e) => set({ specification: e.target.value })} /></Field>
             <Field label="Grade" htmlFor="p-grade"><Input id="p-grade" value={form.grade} onChange={(e) => set({ grade: e.target.value })} /></Field>
             <Field label="HS code" htmlFor="p-hs"><Input id="p-hs" value={form.hsCode} onChange={(e) => set({ hsCode: e.target.value })} placeholder="0804.40" /></Field>
             <Field label="Shelf life" htmlFor="p-shelf"><Input id="p-shelf" value={form.shelfLife} onChange={(e) => set({ shelfLife: e.target.value })} placeholder="3–4 weeks" /></Field>

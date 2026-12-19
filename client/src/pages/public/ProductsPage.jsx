@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { CalendarClock, CheckCircle2, Mountain, Package, Plane, Search, Sun, Truck, Users, X } from 'lucide-react';
 import { apiRequest } from '../../services/api.js';
 import { useSite } from '../../context/SiteContext.jsx';
+import { useOrder } from '../../utils/useOrder.js';
 import ProductCard from '../../components/ProductCard.jsx';
 import SeasonalCalendar from '../../components/SeasonalCalendar.jsx';
 import { CONTAINER, CtaBand, FaqList, PageHero, SectionHeading } from '../../components/PageBlocks.jsx';
@@ -44,12 +46,15 @@ const CATEGORIES = [
   { id: 'vegetables', label: 'Vegetables' },
   { id: 'coffee_pulses', label: 'Coffee & Pulses' },
   { id: 'herbs_spices', label: 'Herbs & Spices' },
+  { id: 'industrial', label: 'Industrial Plant' },
 ];
 
 export default function ProductsPage() {
-  const { featuredProducts, openRfq } = useSite();
+  const { featuredProducts } = useSite();
+  const openRfq = useOrder();
+  const [params] = useSearchParams();
   const [products, setProducts] = useState(featuredProducts || []);
-  const [category, setCategory] = useState('all');
+  const [category, setCategory] = useState(params.get('category') === 'industrial' ? 'industrial' : 'all');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState(null);
 
@@ -66,7 +71,7 @@ export default function ProductsPage() {
     const matchQ =
       !query.trim() ||
       p.name.toLowerCase().includes(query.toLowerCase()) ||
-      p.origin.toLowerCase().includes(query.toLowerCase());
+      (p.origin || '').toLowerCase().includes(query.toLowerCase());
     return matchCat && matchQ;
   });
 
@@ -265,7 +270,7 @@ export default function ProductsPage() {
                 }}
                 className="btn-primary"
               >
-                Request Quote for {selected.name}
+                Order This Item
               </button>
             </div>
           </div>

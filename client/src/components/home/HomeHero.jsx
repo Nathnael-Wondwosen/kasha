@@ -1,23 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ClipboardCheck, Download, MapPin, Pause, Play, Ship, Sprout, ThermometerSnowflake } from 'lucide-react';
-import { useI18n } from '../../context/I18nContext.jsx';
+import { ArrowRight, Download, MapPin, Pause, Play } from 'lucide-react';
 import { CountUp } from '../Motion.jsx';
 import { verifiedFigures } from '../../utils/figures.js';
 import { useAppliedTheme } from '../../theme/useAppliedTheme.js';
+import { VALUE_PROPS } from '../../data/company.js';
 
 const SLIDE_MS = 7000;
 
 /** Strips "[Placeholder]" / "[Sample]" tags so display labels read cleanly. */
 const clean = (s = '') => String(s).replace(/\s*\[(placeholder|sample)\]/gi, '');
 
-/** Shown instead of numbers until an admin enters verified key figures. Describes services, makes no numeric claims. */
-const CAPABILITIES = [
-  { icon: Sprout, title: 'Sourced from Ethiopian growers', text: 'Fruit, vegetables, coffee and spices bought from farms and cooperatives.' },
-  { icon: ClipboardCheck, title: 'Graded to your order', text: 'Sorted, sized and packed to the specification agreed with each buyer.' },
-  { icon: ThermometerSnowflake, title: 'Cold-chain handling', text: 'Fresh produce kept cool between packing and dispatch.' },
-  { icon: Ship, title: 'Air and sea freight', text: 'Shipments arranged by air or sea, with export documents prepared.' },
-];
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -32,37 +25,35 @@ function useReducedMotion() {
   return reduced;
 }
 
-/** The farm-to-port story, one chapter per slide. Slide 1 copy comes from Admin → Settings → Hero. */
+/** Slide 1 copy comes from Admin → Settings → Home hero. */
 function buildSlides(hero) {
   return [
     {
-      step: 'Source',
-      stepNote: 'Highland & Rift Valley growers',
+      step: 'Trade',
+      stepNote: 'Import & export',
       image: hero.heroImageUrl || '/images/hero-farm.jpg',
-      eyebrow: clean(hero.badge) || 'Ethiopian farm-to-port export partner',
-      headline: hero.headlineStart || 'Cultivating premium',
-      accent: hero.headlineAccent || 'agricultural exports',
-      text:
-        hero.subtitle ||
-        'Direct farm-gate sourcing, cold-chain grading, and reliable international logistics from Ethiopia to global wholesale markets.',
+      eyebrow: clean(hero.badge),
+      headline: hero.headlineStart || 'Trusted Import & Export Partner for',
+      accent: hero.headlineAccent || 'Agricultural Products & Industrial Plants',
+      text: hero.subtitle,
     },
     {
-      step: 'Pack',
-      stepNote: 'Graded & packed for export',
-      image: '/images/packhouse-coldchain.jpg',
-      eyebrow: 'Packhouse & cold chain',
-      headline: 'Graded and packed',
-      accent: 'to your specification',
-      text: 'Produce is sorted, graded and packed in export cartons to the specification agreed with each buyer, then kept cool on its way to the airport or port.',
+      step: 'Agriculture',
+      stepNote: 'Agricultural commodities',
+      image: '/images/outgrower-farmers.jpg',
+      eyebrow: 'Agricultural products',
+      headline: 'Quality agricultural commodities',
+      accent: 'in bulk',
+      text: 'Sourced and supplied for domestic bulk distribution and international export markets.',
     },
     {
-      step: 'Ship',
-      stepNote: 'Air via Addis · Sea via Djibouti',
+      step: 'Industry',
+      stepNote: 'Plant, spare parts & inputs',
       image: '/images/cargo-logistics.jpg',
-      eyebrow: 'Air & sea logistics',
-      headline: 'Shipped to your port by',
-      accent: 'air and sea',
-      text: 'Chilled air freight from Bole cargo terminal and reefer containers via Djibouti, quoted FOB, CFR or CIF with full export documentation.',
+      eyebrow: 'Industrial plant & solutions',
+      headline: 'Plant and equipment supply for',
+      accent: 'factories and institutions',
+      text: 'Industrial plant machinery, spare parts and operational inputs for factories, commercial projects and institutional facilities.',
     },
   ];
 }
@@ -80,8 +71,7 @@ export default function HomeHero(props) {
 }
 
 /** Light layout: message on the left, framed photo card on the right. */
-function SplitHero({ hero = {}, verified, onQuote, onDownloadProfile }) {
-  const { t } = useI18n();
+function SplitHero({ hero = {}, verified, onDownloadProfile }) {
   const slide = buildSlides(hero)[0];
   const lead = verified[0];
   return (
@@ -96,44 +86,46 @@ function SplitHero({ hero = {}, verified, onQuote, onDownloadProfile }) {
           >
             {slide.headline} <span className="text-royal-600">{slide.accent}</span>
           </h1>
-          <p className="animate-fade-up mt-6 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg" style={{ animationDelay: '160ms' }}>
+          <p className="text-justify-prose animate-fade-up mt-6 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg" style={{ animationDelay: '160ms' }}>
             {slide.text}
           </p>
           <div className="animate-fade-up mt-9 flex flex-wrap items-center gap-3" style={{ animationDelay: '240ms' }}>
-            <button type="button" onClick={() => onQuote?.()} className="btn-primary group w-full px-7 py-3.5 sm:w-auto">
-              {t.nav.requestQuote}
+            <Link to="/order" className="btn-primary group w-full px-7 py-3.5 sm:w-auto">
+              Order Products
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </button>
-            <Link to="/products" className="btn-outline w-full px-7 py-3.5 sm:w-auto">
-              Explore Our Produce
             </Link>
-            <button type="button" onClick={onDownloadProfile} className="link-arrow px-2 py-2">
-              <Download className="h-4 w-4" />
-              {t.home.downloadProfile}
-            </button>
+            <Link to="/products" className="btn-outline w-full px-7 py-3.5 sm:w-auto">
+              View Products & Services
+            </Link>
+            {onDownloadProfile && (
+              <button type="button" onClick={onDownloadProfile} className="link-arrow px-2 py-2">
+                <Download className="h-4 w-4" />
+                Download Company Profile (PDF)
+              </button>
+            )}
           </div>
         </div>
 
         <div className="animate-fade-up lg:col-span-6" style={{ animationDelay: '120ms' }}>
           <div className="relative overflow-hidden rounded-[calc(2rem*var(--radius-scale))] bg-navy-900 shadow-lift ring-1 ring-navy-800">
-            <img src={slide.image} alt="Ethiopian farmland" fetchpriority="high" className="aspect-[4/3] w-full object-cover" />
+            <img src={slide.image} alt="" fetchpriority="high" className="aspect-[4/3] w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-navy-950/10 to-transparent" />
 
             {/* Verified figure when one exists; otherwise a plain description, never an invented number. */}
             <div className="absolute left-5 top-5 rounded-2xl border border-white/15 bg-navy-950/70 px-5 py-4 text-white shadow-lg backdrop-blur-md sm:left-6 sm:top-6">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">{lead ? clean(lead.label) : 'Farm to port'}</div>
-              <div className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">{lead ? lead.value : 'Source · Pack · Ship'}</div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">{lead ? clean(lead.label) : 'Two core divisions'}</div>
+              <div className="mt-1 font-display text-2xl font-extrabold tracking-tight sm:text-[1.75rem]">{lead ? lead.value : 'Agriculture · Industry'}</div>
             </div>
 
             <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4 text-white sm:inset-x-6 sm:bottom-6">
               <div>
                 <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-300">
-                  <MapPin className="h-3.5 w-3.5" /> Highland & Rift Valley growers
+                  <MapPin className="h-3.5 w-3.5" /> Addisugebeya, Addis Ababa
                 </div>
-                <div className="mt-1 text-sm font-medium text-white/90">Air via Addis Ababa · Sea via Djibouti</div>
+                <div className="mt-1 text-sm font-medium text-white/90">Ethiopia and international markets</div>
               </div>
               <span className="hidden shrink-0 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold backdrop-blur-sm sm:inline-block">
-                FOB · CFR · CIF
+                Import · Export
               </span>
             </div>
           </div>
@@ -144,8 +136,7 @@ function SplitHero({ hero = {}, verified, onQuote, onDownloadProfile }) {
 }
 
 /** Full-screen photos telling the farm-to-port story, one chapter per slide. */
-function SlideshowHero({ hero = {}, onQuote, onDownloadProfile }) {
-  const { t } = useI18n();
+function SlideshowHero({ hero = {}, onDownloadProfile }) {
   const reduced = useReducedMotion();
   const slides = buildSlides(hero);
   const [active, setActive] = useState(0);
@@ -157,7 +148,7 @@ function SlideshowHero({ hero = {}, onQuote, onDownloadProfile }) {
       <section
         className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-navy-950 text-white"
         aria-roledescription="carousel"
-        aria-label="Kasha farm-to-port"
+        aria-label="Kasha Forest highlights"
       >
         {/* ---------- Imagery ---------- */}
         <div className="absolute inset-0 -z-10" aria-hidden="true">
@@ -198,7 +189,7 @@ function SlideshowHero({ hero = {}, onQuote, onDownloadProfile }) {
             </h1>
 
             <p
-              className="animate-fade-up mt-7 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg lg:text-xl lg:leading-relaxed"
+              className="text-justify-prose animate-fade-up mt-7 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg lg:text-xl lg:leading-relaxed"
               style={{ animationDelay: '200ms' }}
             >
               {slide.text}
@@ -206,28 +197,23 @@ function SlideshowHero({ hero = {}, onQuote, onDownloadProfile }) {
           </div>
 
           <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-3">
-            <button
-              type="button"
-              onClick={() => onQuote?.()}
-              className="btn-glow group w-full px-8 py-4 shadow-lg sm:w-auto"
-            >
-              {t.nav.requestQuote}
+            <Link to="/order" className="btn-glow group w-full px-8 py-4 shadow-lg sm:w-auto">
+              Order Products
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </button>
-            <Link
-              to="/products"
-              className="btn-glass w-full px-8 py-4 sm:w-auto"
-            >
-              Explore Our Produce
             </Link>
-            <button
-              type="button"
-              onClick={onDownloadProfile}
-              className="inline-flex items-center gap-2 px-2 py-2 text-sm font-semibold text-white/75 underline decoration-white/30 underline-offset-4 transition hover:text-white hover:decoration-white"
-            >
-              <Download className="h-4 w-4" />
-              {t.home.downloadProfile}
-            </button>
+            <Link to="/products" className="btn-glass w-full px-8 py-4 sm:w-auto">
+              View Products & Services
+            </Link>
+            {onDownloadProfile && (
+              <button
+                type="button"
+                onClick={onDownloadProfile}
+                className="inline-flex items-center gap-2 px-2 py-2 text-sm font-semibold text-white/75 underline decoration-white/30 underline-offset-4 transition hover:text-white hover:decoration-white"
+              >
+                <Download className="h-4 w-4" />
+                Download Company Profile (PDF)
+              </button>
+            )}
           </div>
         </div>
 
@@ -315,7 +301,7 @@ function FactsBand({ verified }) {
             </dl>
           ) : (
             <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
-              {CAPABILITIES.map(({ icon: Icon, title, text }, i) => (
+              {VALUE_PROPS.map(({ icon: Icon, title, text }, i) => (
                 <li key={title} className={`flex items-start gap-4 ${i > 0 ? 'lg:border-l lg:border-slate-200 lg:pl-8' : ''} ${i < 3 ? 'lg:pr-8' : ''}`}>
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-royal-50 text-royal-600">
                     <Icon className="h-5 w-5" strokeWidth={1.75} />

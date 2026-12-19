@@ -93,10 +93,10 @@ export function SectionHeading({ eyebrow, title, intro, dark = false, center = f
 
 /** Closing call-to-action strip shared by inner pages. */
 export function CtaBand({
-  title = 'Ready to source from Ethiopia?',
-  text = 'Tell us the product, volume, destination port and Incoterm. Our export desk replies with specifications, availability and a quotation.',
+  title = 'Ready to place an order or request a quote?',
+  text = 'Tell us what you need, how much and where. Our team responds within 1 business day.',
 }) {
-  const { openRfq, settings } = useSite();
+  const { settings } = useSite();
   const email = settings?.contacts?.email;
   return (
     <section className="bg-page py-16 sm:py-20">
@@ -113,7 +113,7 @@ export function CtaBand({
 
             <div className="grid items-center gap-10 lg:grid-cols-12">
               <div className="lg:col-span-7">
-                <span className="eyebrow eyebrow-dark">Export desk</span>
+                <span className="eyebrow eyebrow-dark">Orders</span>
                 <h2 className="mt-4 text-[1.75rem] font-extrabold leading-[1.15] tracking-tight sm:text-[2.125rem] lg:text-[2.5rem]">
                   {title}
                 </h2>
@@ -121,11 +121,11 @@ export function CtaBand({
               </div>
               <div className="flex flex-col gap-4 lg:col-span-5 lg:items-end">
                 <div className="flex flex-wrap gap-3 lg:justify-end">
-                  <button type="button" onClick={() => openRfq()} className="btn-glow group">
-                    Request a Quote <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </button>
+                  <Link to="/order" className="btn-glow group">
+                    Start an Order <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
                   <Link to="/contact" className="btn-glass">
-                    <MessageCircle className="h-4 w-4" /> Talk to the Export Desk
+                    <MessageCircle className="h-4 w-4" /> Contact Us
                   </Link>
                 </div>
                 {email && (

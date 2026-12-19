@@ -60,7 +60,7 @@ export const OPTIONS = {
   ],
   /* Homepage hero layout. */
   heroStyle: [
-    { value: 'slideshow', label: 'Cinematic slideshow', note: 'Full-screen photos telling the farm-to-port story' },
+    { value: 'slideshow', label: 'Cinematic slideshow', note: 'Full-screen photos, one per business division' },
     { value: 'split', label: 'Split with image card', note: 'Light layout: message on the left, photo card on the right' },
   ],
   /* Grey family used for body text, borders and soft backgrounds. */
@@ -116,11 +116,11 @@ export const COLOR_GROUPS = [
 export const COLOR_TOKENS = COLOR_GROUPS.flatMap((g) => g.tokens.map((t) => t.id));
 
 export const DEFAULT_THEME = {
-  preset: 'kasha-blue',
-  primary: '#2563EB',
-  dark: '#0B162C',
-  accent: '#67E8F9',
-  fresh: '#A3E635',
+  preset: 'kasha-forest',
+  primary: '#1E5631',
+  dark: '#14251C',
+  accent: '#9FD8B0',
+  fresh: '#8BC79C',
   headingFont: 'manrope',
   bodyFont: 'inter',
   headingWeight: 640,
@@ -128,42 +128,55 @@ export const DEFAULT_THEME = {
   headingTracking: 'tight',
   buttonShape: 'pill',
   cornerStyle: 'rounded',
-  neutral: 'slate',
+  neutral: 'gray',
   heroStyle: 'slideshow',
+  colors: { heading: '#1A202C', body: '#4A5568', section: '#F7FAFC', border: '#E2E8F0' },
+};
+
+/* The earlier blue look, kept as a preset. The other presets are built on it. */
+const BLUE_THEME = {
+  ...DEFAULT_THEME,
+  preset: 'kasha-blue',
+  primary: '#2563EB',
+  dark: '#0B162C',
+  accent: '#67E8F9',
+  fresh: '#A3E635',
+  neutral: 'slate',
   colors: {},
 };
 
 /** Curated starting points. Each one passes the contrast checks in the Appearance editor. */
 export const PRESETS = [
-  { id: 'kasha-blue', name: 'Kasha Blue', note: 'The original brand look', theme: DEFAULT_THEME },
+  { id: 'kasha-forest', name: 'Kasha Forest', note: 'White, gray and forest green', theme: DEFAULT_THEME },
+  { id: 'kasha-blue', name: 'Kasha Blue', note: 'The earlier blue look', theme: BLUE_THEME },
   {
     id: 'highland-green',
     name: 'Highland Green',
     note: 'Fresh, agricultural',
-    theme: { ...DEFAULT_THEME, primary: '#15803D', dark: '#0C1A13', accent: '#86EFAC', fresh: '#FACC15', headingFont: 'plus-jakarta-sans', bodyFont: 'inter', neutral: 'gray', colors: { section: '#F5F9F4' } },
+    theme: { ...BLUE_THEME, primary: '#15803D', dark: '#0C1A13', accent: '#86EFAC', fresh: '#FACC15', headingFont: 'plus-jakarta-sans', bodyFont: 'inter', neutral: 'gray', colors: { section: '#F5F9F4' } },
   },
   {
     id: 'coffee-earth',
     name: 'Coffee & Earth',
     note: 'Warm, premium origin',
-    theme: { ...DEFAULT_THEME, primary: '#B45309', dark: '#1C1410', accent: '#FCD34D', fresh: '#A3E635', headingFont: 'fraunces', bodyFont: 'source-sans-3', headingWeight: 600, headingTracking: 'normal', buttonShape: 'rounded', cornerStyle: 'soft', neutral: 'stone', colors: { page: '#FFFDF9', section: '#FCF9F4', border: '#EADFD2', heading: '#2A1D14' } },
+    theme: { ...BLUE_THEME, primary: '#B45309', dark: '#1C1410', accent: '#FCD34D', fresh: '#A3E635', headingFont: 'fraunces', bodyFont: 'source-sans-3', headingWeight: 600, headingTracking: 'normal', buttonShape: 'rounded', cornerStyle: 'soft', neutral: 'stone', colors: { page: '#FFFDF9', section: '#FCF9F4', border: '#EADFD2', heading: '#2A1D14' } },
   },
   {
     id: 'teal-trade',
     name: 'Teal Trade',
     note: 'Calm, modern logistics',
-    theme: { ...DEFAULT_THEME, primary: '#0F766E', dark: '#071A1E', accent: '#5EEAD4', fresh: '#BEF264', headingFont: 'sora', bodyFont: 'dm-sans', headingWeight: 600 },
+    theme: { ...BLUE_THEME, primary: '#0F766E', dark: '#071A1E', accent: '#5EEAD4', fresh: '#BEF264', headingFont: 'sora', bodyFont: 'dm-sans', headingWeight: 600 },
   },
   {
     id: 'navy-gold',
     name: 'Navy & Gold',
     note: 'Classic corporate',
-    theme: { ...DEFAULT_THEME, primary: '#1E3A8A', dark: '#0A1428', accent: '#FCD34D', fresh: '#A3E635', headingFont: 'playfair-display', bodyFont: 'inter', headingWeight: 600, headingTracking: 'normal', buttonShape: 'square', cornerStyle: 'sharp', colors: { section: '#FAF9F5', buttonDark: '#FCD34D' } },
+    theme: { ...BLUE_THEME, primary: '#1E3A8A', dark: '#0A1428', accent: '#FCD34D', fresh: '#A3E635', headingFont: 'playfair-display', bodyFont: 'inter', headingWeight: 600, headingTracking: 'normal', buttonShape: 'square', cornerStyle: 'sharp', colors: { section: '#FAF9F5', buttonDark: '#FCD34D' } },
   },
   {
     id: 'graphite',
     name: 'Graphite',
     note: 'Minimal, understated',
-    theme: { ...DEFAULT_THEME, primary: '#334155', dark: '#0F1115', accent: '#CBD5E1', fresh: '#A3E635', headingFont: 'inter', bodyFont: 'inter', headingWeight: 600, buttonShape: 'rounded', cornerStyle: 'soft', neutral: 'zinc' },
+    theme: { ...BLUE_THEME, primary: '#334155', dark: '#0F1115', accent: '#CBD5E1', fresh: '#A3E635', headingFont: 'inter', bodyFont: 'inter', headingWeight: 600, buttonShape: 'rounded', cornerStyle: 'soft', neutral: 'zinc' },
   },
 ];

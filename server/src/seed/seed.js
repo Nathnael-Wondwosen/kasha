@@ -1,14 +1,13 @@
+import { randomBytes } from 'node:crypto';
 import mongoose from 'mongoose';
 import { connectDatabase } from '../config/db.js';
 import { User } from '../models/User.js';
 import { Product } from '../models/Product.js';
 import { Service } from '../models/Service.js';
 import { Project } from '../models/Project.js';
-import { NewsPost } from '../models/NewsPost.js';
 import { GalleryItem } from '../models/GalleryItem.js';
-import { Vacancy } from '../models/Vacancy.js';
-import { QuoteRequest } from '../models/QuoteRequest.js';
 import { SiteSettings } from '../models/SiteSettings.js';
+import { COMPANY } from './companyProfile.js';
 
 async function seed() {
   await connectDatabase();
@@ -16,85 +15,37 @@ async function seed() {
   // 1. Default Admin Users
   const adminEmail = 'admin@kasha-placeholder.com';
   if (!(await User.findOne({ email: adminEmail }))) {
+    // Never hard-code passwords: each account gets a random one, shown once below.
+    const accounts = [adminEmail, 'sales@kasha-placeholder.com', 'hr@kasha-placeholder.com'];
+    const passwords = Object.fromEntries(accounts.map((email) => [email, randomBytes(12).toString('base64url')]));
     await User.create([
       {
         name: 'Super Admin [Placeholder]',
         email: adminEmail,
-        passwordHash: await User.hashPassword('Admin@12345'),
+        passwordHash: await User.hashPassword(passwords[adminEmail]),
         role: 'super_admin',
       },
       {
         name: 'Export Sales Lead [Placeholder]',
         email: 'sales@kasha-placeholder.com',
-        passwordHash: await User.hashPassword('Sales@12345'),
+        passwordHash: await User.hashPassword(passwords['sales@kasha-placeholder.com']),
         role: 'sales',
       },
       {
         name: 'HR Coordinator [Placeholder]',
         email: 'hr@kasha-placeholder.com',
-        passwordHash: await User.hashPassword('Hr@12345'),
+        passwordHash: await User.hashPassword(passwords['hr@kasha-placeholder.com']),
         role: 'hr',
       },
     ]);
+    console.log('[seed] New admin passwords (save them now, they are not shown again):');
+    for (const email of accounts) console.log(`  ${email}  ${passwords[email]}`);
   }
 
-  // 2. Site Settings (editable from dashboard)
+  // 2. Site Settings (editable from dashboard). Products are added by staff in Admin -> Products.
   await SiteSettings.findOneAndUpdate(
     { singletonKey: 'primary' },
-    {
-      $setOnInsert: {
-        companyName: 'Kasha Trading [Placeholder]',
-        tagline: 'Ethiopian Fresh Produce & Agricultural Exports',
-        contacts: {
-          email: 'exports@kasha-placeholder.com',
-          phone: '+251 11 000 0000 [Placeholder]',
-          whatsapp: '+251900000000',
-          telegram: '@kasha_trading_placeholder',
-          address: 'Bole Sub-City, Addis Ababa, Ethiopia [Placeholder]',
-        },
-        hero: {
-          badge: 'ETHIOPIAN FARM-TO-PORT EXPORT PARTNER',
-          headlineStart: 'Cultivating premium',
-          headlineAccent: 'agricultural exports',
-          subtitle:
-            'Direct farm-gate sourcing, cold-chain grading, and reliable international logistics from Ethiopia to global wholesale markets.',
-          heroImageUrl: '/images/hero-farm.jpg',
-          metricLabel: 'COLD-CHAIN COMPLIANCE [SAMPLE]',
-          metricValue: '99.2%',
-        },
-        keyFigures: [
-          { label: 'Annual Export Capacity [Placeholder]', value: '12,000+ MT', isPlaceholder: true },
-          { label: 'Partner Outgrower Farms [Placeholder]', value: '180+', isPlaceholder: true },
-          { label: 'Destination Markets [Placeholder]', value: '14 Countries', isPlaceholder: true },
-          { label: 'Packhouse Cold Storage [Placeholder]', value: '4°C – 12°C', isPlaceholder: true },
-        ],
-        certifications: [
-          { name: 'GlobalG.A.P.', code: 'GGN-PLACEHOLDER', status: 'Placeholder — Pending Verification' },
-          { name: 'HACCP Food Safety', code: 'HACCP-PLACEHOLDER', status: 'Placeholder — Pending Verification' },
-          { name: 'ISO 22000', code: 'ISO-PLACEHOLDER', status: 'Placeholder — Pending Verification' },
-          { name: 'Phytosanitary Export Licence', code: 'MOA-ETH-PLACEHOLDER', status: 'Placeholder — Pending Verification' },
-        ],
-        about: {
-          story:
-            'Founded to connect Ethiopia’s fertile highland and Rift Valley growers with discerning international buyers. [Replace this placeholder story with confirmed company history via the Admin Dashboard.]',
-          mission:
-            'Deliver traceable, export-grade Ethiopian produce with dependable cold-chain execution and fair grower partnerships.',
-          vision:
-            'To be East Africa’s most trusted agricultural export and sourcing partner for global wholesalers and retailers.',
-          values: ['Traceability & Food Safety', 'Cold-Chain Discipline', 'Fair Grower Partnerships', 'Transparent Trade'],
-          leadership: [
-            { name: '[Placeholder Name]', role: 'Managing Director', bio: 'Add confirmed leadership bio in Admin Settings.' },
-            { name: '[Placeholder Name]', role: 'Head of Export & Logistics', bio: 'Add confirmed leadership bio in Admin Settings.' },
-            { name: '[Placeholder Name]', role: 'Quality & Agronomy Lead', bio: 'Add confirmed leadership bio in Admin Settings.' },
-          ],
-          milestones: [
-            { year: '2021 [Sample]', title: 'Company Incorporation', detail: 'Placeholder milestone — update with verified founding date.' },
-            { year: '2023 [Sample]', title: 'Rift Valley Packhouse', detail: 'Placeholder milestone — cold-chain grading facility.' },
-            { year: '2025 [Sample]', title: 'GCC & EU Air/Sea Corridors', detail: 'Placeholder milestone — expanded chilled export routes.' },
-          ],
-        },
-      },
-    },
+    { $setOnInsert: { ...COMPANY, keyFigures: [], certifications: [] } },
     { upsert: true }
   );
 
@@ -308,86 +259,7 @@ async function seed() {
     ]);
   }
 
-  // 6. News
-  if ((await NewsPost.countDocuments()) === 0) {
-    const daysAgo = (n) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
-    const sampleNote =
-      '> Sample article. Replace it with confirmed company news from Admin → News.';
-    await NewsPost.insertMany([
-      {
-        title: '2026 Hass Avocado Harvest Window Opens [Sample]',
-        slug: '2026-hass-avocado-harvest',
-        category: 'Harvest Updates',
-        excerpt:
-          'Early maturity testing confirms 23%+ dry matter across our partner highland orchards. Pre-season allocations are now open.',
-        body: [
-          sampleNote,
-          'Maturity testing across our partner orchards in the Sidama and Jimma highlands confirms the new Hass avocado season is ready to open.',
-          '## What buyers can expect',
-          '- Class I export fruit, sized 12 to 24 per 4 kg carton',
-          '- Weekly reefer programmes from the second half of the month',
-          '- Air freight available for urgent and sample orders',
-          '## Reserving volume',
-          'Contact our export desk with your destination port, preferred Incoterm and weekly volume to reserve an allocation for the season.',
-        ].join('\n\n'),
-        imageUrl: '/images/product-avocado.jpg',
-        imageAlt: 'Export cartons of Hass avocados',
-        tags: ['Avocado', 'Harvest'],
-        featured: true,
-        publishedAt: daysAgo(3),
-      },
-      {
-        title: 'Packhouse Cold-Room Calibration Completed [Sample]',
-        slug: 'packhouse-cold-room-calibration',
-        category: 'Operations',
-        excerpt:
-          'Annual thermal mapping and pre-cooling calibration completed ahead of peak European and Gulf green bean demand.',
-        body: [
-          sampleNote,
-          'Our Rift Valley packhouse has completed its annual thermal mapping and pre-cooling calibration.',
-          '## Why it matters',
-          'Consistent cold-room temperatures protect shelf life from the field to the aircraft, especially for fine green beans and herbs.',
-        ].join('\n\n'),
-        imageUrl: '/images/packhouse-coldchain.jpg',
-        imageAlt: 'Packhouse team grading green beans',
-        tags: ['Cold chain', 'Quality'],
-        publishedAt: daysAgo(12),
-      },
-      {
-        title: 'Outgrower GAP Training Season Begins [Sample]',
-        slug: 'outgrower-gap-training-season',
-        category: 'Community',
-        excerpt: 'Field days on safe spraying, harvest hygiene and record keeping for our partner cooperatives.',
-        body: [
-          sampleNote,
-          'This season our agronomy team is running field days with partner cooperatives across the Central Rift Valley.',
-          '- Safe and recorded crop protection',
-          '- Harvest hygiene and field handling',
-          '- Traceability and record keeping',
-        ].join('\n\n'),
-        imageUrl: '/images/outgrower-farmers.jpg',
-        imageAlt: 'Farmers with an agronomist in the field',
-        tags: ['Outgrowers', 'Training'],
-        publishedAt: daysAgo(25),
-      },
-      {
-        title: 'Additional Weekly Air-Cargo Slot Secured [Sample]',
-        slug: 'additional-air-cargo-slot',
-        category: 'Logistics',
-        excerpt: 'An extra weekly chilled air-cargo allocation from Addis Ababa to the Gulf supports growing fresh produce volumes.',
-        body: [
-          sampleNote,
-          'We have secured an additional weekly chilled allocation from Bole cargo terminal to Gulf destinations.',
-        ].join('\n\n'),
-        imageUrl: '/images/cargo-logistics.jpg',
-        imageAlt: 'Export cargo ready for loading',
-        tags: ['Air freight', 'GCC'],
-        publishedAt: daysAgo(40),
-      },
-    ]);
-  }
-
-  // 7. Gallery
+  // 6. Gallery
   if ((await GalleryItem.countDocuments()) === 0) {
     await GalleryItem.insertMany([
       {
@@ -409,48 +281,6 @@ async function seed() {
         imageUrl: '/images/cargo-logistics.jpg',
       },
     ]);
-  }
-
-  // 8. Vacancies
-  if ((await Vacancy.countDocuments()) === 0) {
-    await Vacancy.insertMany([
-      {
-        title: 'Export Documentation & Logistics Officer [Sample]',
-        department: 'Export Operations',
-        location: 'Addis Ababa, Ethiopia',
-        employmentType: 'Full-time',
-        description: 'Coordinate phytosanitary certificates, customs clearance, air/sea booking, and buyer shipping documents.',
-        requirements: ['BA in Logistics, International Trade, or Supply Chain', '2+ years in Ethiopian agricultural export', 'Fluent English & Amharic'],
-        status: 'open',
-      },
-      {
-        title: 'Packhouse Quality Assurance Supervisor [Sample]',
-        department: 'Quality & Cold Chain',
-        location: 'Rift Valley / Ziway',
-        employmentType: 'Full-time',
-        description: 'Oversee incoming produce grading, cold-room temperature logs, and GlobalG.A.P. / HACCP compliance.',
-        requirements: ['BSc in Food Science, Agronomy, or Horticulture', 'Experience with fresh produce export standards'],
-        status: 'open',
-      },
-    ]);
-  }
-
-  // 9. Sample Quote Request
-  if ((await QuoteRequest.countDocuments()) === 0) {
-    await QuoteRequest.create({
-      buyerName: 'Sample Buyer [Placeholder]',
-      company: 'Gulf Fresh Trading LLC [Sample]',
-      email: 'procurement@example.com',
-      phone: '+971 50 000 0000',
-      productName: 'Hass Avocado',
-      quantity: 20,
-      unit: 'MT',
-      destination: 'Jebel Ali Port, Dubai (UAE)',
-      incoterm: 'CIF',
-      targetDate: new Date(Date.now() + 21 * 86400000),
-      notes: 'Sample RFQ entry for dashboard demonstration.',
-      status: 'new',
-    });
   }
 
   console.log('[seed] Database seeded successfully.');

@@ -1,19 +1,40 @@
 import mongoose from 'mongoose';
+import { COMPANY } from '../seed/companyProfile.js';
 
 const siteSettingsSchema = new mongoose.Schema(
   {
     singletonKey: { type: String, default: 'primary', unique: true },
-    companyName: { type: String, default: 'Kasha Trading [Placeholder]' },
-    tagline: { type: String, default: 'Ethiopian Fresh Produce & Agricultural Exports' },
+    companyName: { type: String, default: COMPANY.companyName },
+    tagline: { type: String, default: COMPANY.tagline },
     logoUrl: { type: String, default: '' },
     companyProfileUrl: { type: String, default: '' },
     contacts: {
-      email: { type: String, default: 'exports@example-kasha.com' },
-      phone: { type: String, default: '+251 11 000 0000' },
-      whatsapp: { type: String, default: '+251900000000' },
-      telegram: { type: String, default: '@kasha_exports_placeholder' },
-      address: { type: String, default: 'Bole Sub-City, Addis Ababa, Ethiopia [Placeholder]' },
-      mapEmbedUrl: { type: String, default: '' },
+      email: { type: String, default: COMPANY.contacts.email },
+      phone: { type: String, default: '' },
+      whatsapp: { type: String, default: '' },
+      telegram: { type: String, default: '' },
+      address: { type: String, default: COMPANY.contacts.address },
+      hours: { type: String, default: '' },
+      mapEmbedUrl: { type: String, default: COMPANY.contacts.mapEmbedUrl },
+    },
+    // Contact strip above the navigation. Items with no text use the matching contact detail.
+    topBar: {
+      enabled: { type: Boolean, default: true },
+      items: {
+        type: [
+          {
+            _id: false,
+            type: { type: String, enum: ['address', 'phone', 'email', 'whatsapp', 'hours', 'note'], required: true },
+            text: { type: String, default: '', maxlength: 120 },
+            side: { type: String, enum: ['left', 'right'], default: 'right' },
+          },
+        ],
+        default: () => [
+          { type: 'address', text: '', side: 'left' },
+          { type: 'phone', text: '', side: 'right' },
+          { type: 'email', text: '', side: 'right' },
+        ],
+      },
     },
     socialLinks: {
       linkedin: { type: String, default: '' },
@@ -22,33 +43,26 @@ const siteSettingsSchema = new mongoose.Schema(
       x: { type: String, default: '' },
     },
     seo: {
-      metaTitle: { type: String, default: 'Kasha Trading | Fresh Ethiopian Produce & Agricultural Exports' },
-      metaDescription: {
-        type: String,
-        default: 'Export-grade Ethiopian fruits, vegetables, pulses, and specialty agricultural commodities with end-to-end cold chain.',
-      },
-      keywords: { type: String, default: 'Kasha Trading, Ethiopia export, fresh produce export, avocado, green beans, coffee' },
+      metaTitle: { type: String, default: COMPANY.seo.metaTitle },
+      metaDescription: { type: String, default: COMPANY.seo.metaDescription },
+      keywords: { type: String, default: COMPANY.seo.keywords },
     },
     hero: {
-      badge: { type: String, default: 'ETHIOPIAN FARM-TO-PORT EXPORT PARTNER' },
-      headlineStart: { type: String, default: 'Cultivating premium' },
-      headlineAccent: { type: String, default: 'agricultural exports' },
-      subtitle: {
-        type: String,
-        default:
-          'Direct farm-gate sourcing, cold-chain grading, and reliable international logistics from Ethiopia to global wholesale markets.',
-      },
+      badge: { type: String, default: COMPANY.hero.badge },
+      headlineStart: { type: String, default: COMPANY.hero.headlineStart },
+      headlineAccent: { type: String, default: COMPANY.hero.headlineAccent },
+      subtitle: { type: String, default: COMPANY.hero.subtitle },
       heroImageUrl: { type: String, default: '' },
-      metricLabel: { type: String, default: 'COLD-CHAIN COMPLIANCE [SAMPLE]' },
-      metricValue: { type: String, default: '99.2%' },
+      metricLabel: { type: String, default: '' },
+      metricValue: { type: String, default: '' },
     },
     // Admin → Appearance. Values are validated against a whitelist (utils/theme.js) before saving.
     theme: {
-      preset: { type: String, default: 'kasha-blue' },
-      primary: { type: String, default: '#2563EB' },
-      dark: { type: String, default: '#0B162C' },
-      accent: { type: String, default: '#67E8F9' },
-      fresh: { type: String, default: '#A3E635' },
+      preset: { type: String, default: 'kasha-forest' },
+      primary: { type: String, default: '#1E5631' },
+      dark: { type: String, default: '#14251C' },
+      accent: { type: String, default: '#9FD8B0' },
+      fresh: { type: String, default: '#8BC79C' },
       headingFont: { type: String, default: 'manrope' },
       bodyFont: { type: String, default: 'inter' },
       headingWeight: { type: Number, default: 640 },
@@ -56,10 +70,10 @@ const siteSettingsSchema = new mongoose.Schema(
       headingTracking: { type: String, default: 'tight' },
       buttonShape: { type: String, default: 'pill' },
       cornerStyle: { type: String, default: 'rounded' },
-      neutral: { type: String, default: 'slate' },
+      neutral: { type: String, default: 'gray' },
       heroStyle: { type: String, default: 'slideshow' },
       // Per-role colour overrides (token → hex); roles not listed are derived from the brand colours.
-      colors: { type: mongoose.Schema.Types.Mixed, default: () => ({}) },
+      colors: { type: mongoose.Schema.Types.Mixed, default: () => ({ ...COMPANY.theme.colors }) },
     },
     keyFigures: [
       {
@@ -72,7 +86,7 @@ const siteSettingsSchema = new mongoose.Schema(
       {
         name: { type: String },
         code: { type: String },
-        status: { type: String, default: 'Placeholder — Pending Verification' },
+        status: { type: String, default: '' },
       },
     ],
     about: {

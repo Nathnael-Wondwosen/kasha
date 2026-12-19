@@ -13,8 +13,10 @@ import { QuoteRequest } from '../models/QuoteRequest.js';
 import { ContactMessage } from '../models/ContactMessage.js';
 import { SiteSettings } from '../models/SiteSettings.js';
 import { uploadCv } from '../middleware/upload.js';
+import { notifyNewOrder } from '../utils/mailer.js';
 import { checkSpam } from '../utils/spamGuard.js';
 import { livePostFilter, toPublicPost } from '../utils/news.js';
+import { isAcceptingApplications, liveVacancyFilter } from '../utils/vacancies.js';
 import { MongoRateLimitStore } from '../utils/mongoRateLimitStore.js';
 import { BUCKETS, deleteFile, findFile, sendStoredFile, storeFile } from '../utils/fileStorage.js';
 
@@ -54,7 +56,7 @@ router.get('/bootstrap', async (_req, res, next) => {
       Product.find({ active: true, featured: true }).sort({ createdAt: 1 }).limit(6).lean(),
       Service.find({ active: true }).sort({ order: 1 }).lean(),
       Project.find({ active: true, featured: true }).limit(3).lean(),
-      Vacancy.countDocuments({ status: 'open' }),
+      Vacancy.countDocuments(liveVacancyFilter()),
     ]);
 
     res.json({
@@ -209,7 +211,7 @@ router.get('/gallery', async (req, res, next) => {
 
 router.get('/vacancies', async (_req, res, next) => {
   try {
-    const vacancies = await Vacancy.find({ status: 'open' }).sort({ createdAt: -1 }).lean();
+    const vacancies = await Vacancy.find(liveVacancyFilter()).sort({ createdAt: -1 }).lean();
     res.json({ vacancies });
   } catch (err) {
     next(err);
@@ -223,32 +225,35 @@ router.post('/quotes', formLimiter, async (req, res, next) => {
       return res.status(202).json({ ok: true, message: 'Quote request received' });
     }
 
-    const { buyerName, company, email, phone, productId, productName, quantity, unit, destination, incoterm, targetDate, notes } =
-      req.body || {};
+    const { buyerName, company, organizationType, email, phone, category, productName, destination, notes } = req.body || {};
 
-    if (!buyerName || !company || !email || !productName || !quantity || !destination) {
-      return res.status(400).json({ error: 'Please complete all required RFQ fields.' });
+    const required = [buyerName, company, email, phone, productName];
+    if (required.some((v) => typeof v !== 'string' || !v.trim())) {
+      return res.status(400).json({ error: 'Please complete all required fields.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return res.status(400).json({ error: 'Please enter a valid email address.' });
     }
 
-    const quote = await QuoteRequest.create({
+    const order = await QuoteRequest.create({
       buyerName,
       company,
+      organizationType: organizationType || undefined,
       email,
       phone,
-      productId: productId || undefined,
+      category: category || undefined,
       productName,
-      quantity: Number(quantity),
-      unit: unit || 'MT',
       destination,
-      incoterm: incoterm || 'FOB',
-      targetDate: targetDate ? new Date(targetDate) : undefined,
       notes,
     });
 
+    // The request is already saved, so a mail problem must not fail the submission.
+    await notifyNewOrder(order);
+
     res.status(201).json({
       ok: true,
-      referenceCode: quote.referenceCode,
-      message: 'Your quote request has been logged. Our export desk will respond within 24 business hours.',
+      referenceCode: order.referenceCode,
+      message: 'Thank you. Our team will review your order request and respond within 1 business day.',
     });
   } catch (err) {
     next(err);
@@ -285,7 +290,7 @@ router.post('/careers/:vacancyId/apply', formLimiter, uploadCv, async (req, res,
     const vacancy = mongoose.isValidObjectId(req.params.vacancyId)
       ? await Vacancy.findById(req.params.vacancyId)
       : null;
-    if (!vacancy || vacancy.status !== 'open') {
+    if (!isAcceptingApplications(vacancy)) {
       return res.status(404).json({ error: 'Vacancy is closed or does not exist.' });
     }
 

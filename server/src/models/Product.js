@@ -9,20 +9,27 @@ const localizedSchema = new mongoose.Schema(
   { _id: false }
 );
 
+export const PRODUCT_CATEGORIES = ['fruits', 'vegetables', 'coffee_pulses', 'herbs_spices', 'industrial'];
+export const AVAILABILITY = ['available', 'on_request', 'out_of_stock'];
+
 const productSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true },
     slug: { type: String, required: true, unique: true, trim: true, lowercase: true },
     category: {
       type: String,
-      enum: ['fruits', 'vegetables', 'coffee_pulses', 'herbs_spices'],
+      enum: PRODUCT_CATEGORIES,
       required: true,
     },
-    shortDescription: { type: String, required: true },
-    origin: { type: String, required: true },
-    grade: { type: String, default: 'Export Grade A' },
-    packaging: { type: String, required: true },
-    minOrder: { type: String, required: true },
+    shortDescription: { type: String, default: '' },
+    // Agricultural items: origin and packaging. Industrial items: type and specification / capacity.
+    origin: { type: String, default: '' },
+    packaging: { type: String, default: '' },
+    productType: { type: String, default: '' },
+    specification: { type: String, default: '' },
+    availability: { type: String, enum: AVAILABILITY, default: 'available' },
+    grade: { type: String, default: '' },
+    minOrder: { type: String, default: '' },
     hsCode: { type: String, default: '' },
     shelfLife: { type: String, default: '' },
     storageTemp: { type: String, default: '' },

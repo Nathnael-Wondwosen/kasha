@@ -14,7 +14,6 @@ import {
   Package,
   Palette,
   Settings,
-  Sprout,
   Users,
   X,
 } from 'lucide-react';
@@ -34,6 +33,7 @@ import SettingsSection from './sections/Settings.jsx';
 import Appearance from './sections/Appearance.jsx';
 import ActivityLog from './sections/ActivityLog.jsx';
 import NewsManager from './NewsManager.jsx';
+import BrandLogo from '../../components/BrandLogo.jsx';
 
 /** Navigation, grouped. `badge` names a count from /api/admin/overview. Super admins see everything. */
 const NAV = [
@@ -41,7 +41,7 @@ const NAV = [
   {
     group: 'Sales',
     items: [
-      { id: 'quotes', label: 'Quote requests', icon: FileText, roles: ['sales'], badge: 'newQuotes' },
+      { id: 'quotes', label: 'Order requests', icon: FileText, roles: ['sales'], badge: 'newQuotes' },
       { id: 'messages', label: 'Messages', icon: Inbox, roles: ['sales', 'content_editor'], badge: 'unreadMessages' },
     ],
   },
@@ -76,9 +76,7 @@ function Sidebar({ user, active, counts, onNavigate, onClose }) {
     <div className="flex h-full flex-col bg-navy-950 text-slate-300">
       <div className="flex h-16 items-center justify-between gap-3 px-5">
         <Link to="/admin" onClick={onNavigate} className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-royal-600 text-white">
-            <Sprout className="h-4 w-4" />
-          </span>
+          <BrandLogo className="h-8 w-8" />
           <span className="font-display text-[15px] font-bold text-white">Kasha Admin</span>
         </Link>
         {onClose && (

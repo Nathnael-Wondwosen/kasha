@@ -306,7 +306,7 @@ export function LegalPage() {
         title="Privacy policy and"
         accent="terms of trade"
         crumb="Legal"
-        subtitle="How we handle your information and the terms that apply to inquiries and export orders. [Placeholder — review with legal counsel before publishing.]"
+        subtitle="How we handle your information and the terms that apply to inquiries and export orders."
       />
 
       <section className="py-16">

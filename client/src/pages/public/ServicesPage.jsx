@@ -12,6 +12,7 @@ import {
   Warehouse,
 } from 'lucide-react';
 import { useSite } from '../../context/SiteContext.jsx';
+import { useOrder } from '../../utils/useOrder.js';
 import ExportTimeline from '../../components/ExportTimeline.jsx';
 import { CONTAINER, CtaBand, FaqList, PageHero, SectionHeading } from '../../components/PageBlocks.jsx';
 
@@ -87,7 +88,8 @@ const FAQS = [
 ];
 
 export default function ServicesPage() {
-  const { services, openRfq } = useSite();
+  const { services } = useSite();
+  const openRfq = useOrder();
 
   return (
     <div className="bg-page">
@@ -100,7 +102,7 @@ export default function ServicesPage() {
         image="/images/cargo-logistics.jpg"
       >
         <button type="button" onClick={() => openRfq()} className="btn-primary">
-          Request a Quote <ArrowRight className="h-4 w-4" />
+          Order Products <ArrowRight className="h-4 w-4" />
         </button>
         <a href="#logistics" className="inline-flex items-center gap-2 rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10">
           Shipping Options
